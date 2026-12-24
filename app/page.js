@@ -1,11 +1,14 @@
+
 "use client";
 import { useState } from "react";
 
 export default function Home() {
   const [prompt, setPrompt] = useState("");
-  const [type, setType] = useState("video");
+  const [type, setType] = useState("image");
   const [seconds, setSeconds] = useState(5);
   const [credits, setCredits] = useState(200);
+  const [result, setResult] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const cost = type === "image" ? 2 : seconds * 2;
   const canGenerate = credits >= cost;
@@ -13,8 +16,13 @@ export default function Home() {
   function generate() {
     if (!canGenerate) return alert("Not enough credits. Upgrade to continue.");
     if (!prompt) return alert("Write a prompt first");
+    if (type === "video") return alert("Video generation coming in Step 3. Try Image now, it is real.");
+    
     setCredits(credits - cost);
-    alert("Step 1 working! Cost: " + cost + " credits. Real generation comes in Step 2.");
+    setLoading(true);
+    setResult("");
+    const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt + ", ultra realistic, cinematic Bible film, 8k") + "?width=720&height=1280&seed=" + Date.now();
+    setResult(url);
   }
 
   return (
@@ -45,12 +53,14 @@ export default function Home() {
       <textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Example: David facing Goliath, realistic Bible film, cinematic" style={{width:'100%', height:100, padding:15, borderRadius:15, background:'#16161f', color:'white', border:'1px solid #333', boxSizing:'border-box'}} />
 
       <button onClick={generate} style={{width:'100%', padding:16, marginTop:15, borderRadius:15, background:canGenerate?'linear-gradient(90deg,#a855f7,#3b82f6)':'#444', color:'white', border:'none', fontSize:18, fontWeight:'bold'}}>
-        {canGenerate ? `Generate - ${cost} credits` : `Need ${cost} credits - Upgrade`}
+        {loading ? "Generating... wait" : canGenerate ? `Generate - ${cost} credits` : `Need ${cost} credits - Upgrade`}
       </button>
 
       <button style={{width:'100%', padding:14, marginTop:10, borderRadius:15, background:'#f59e0b', color:'black', border:'none', fontWeight:'bold'}}>
         👑 Upgrade - Get More Credits
       </button>
+
+      {result && <img src={result} onLoad={()=>setLoading(false)} style={{width:'100%', marginTop:20, borderRadius:15}} />}
     </div>
   )
 }

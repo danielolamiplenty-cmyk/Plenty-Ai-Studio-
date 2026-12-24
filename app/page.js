@@ -1,0 +1,56 @@
+"use client";
+import { useState } from "react";
+
+export default function Home() {
+  const [prompt, setPrompt] = useState("");
+  const [type, setType] = useState("video");
+  const [seconds, setSeconds] = useState(5);
+  const [credits, setCredits] = useState(200);
+
+  const cost = type === "image" ? 2 : seconds * 2;
+  const canGenerate = credits >= cost;
+
+  function generate() {
+    if (!canGenerate) return alert("Not enough credits. Upgrade to continue.");
+    if (!prompt) return alert("Write a prompt first");
+    setCredits(credits - cost);
+    alert("Step 1 working! Cost: " + cost + " credits. Real generation comes in Step 2.");
+  }
+
+  return (
+    <div style={{maxWidth:800, margin:'0 auto', padding:20}}>
+      <div style={{display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+        <h1 style={{fontSize:32}}>Plenty AI Studio</h1>
+        <div style={{background:'#1e1e2e', padding:'10px 15px', borderRadius:20}}>
+          ⭐ {credits} credits
+        </div>
+      </div>
+      <p>200 free credits every day. Upgrade for longer videos.</p>
+
+      <div style={{display:'flex', gap:10, margin:'20px 0'}}>
+        <button onClick={()=>setType("image")} style={{flex:1, padding:14, borderRadius:15, background:type==="image"?'#a855f7':'#222', color:'white', border:'none'}}>Image - 2 credits</button>
+        <button onClick={()=>setType("video")} style={{flex:1, padding:14, borderRadius:15, background:type==="video"?'#a855f7':'#222', color:'white', border:'none'}}>Video</button>
+      </div>
+
+      {type==="video" && (
+        <div style={{display:'flex', gap:8, flexWrap:'wrap', marginBottom:15}}>
+          {[5,10,15,20,30,60].map(s => (
+            <button key={s} onClick={()=>setSeconds(s)} style={{padding:'10px 14px', borderRadius:20, background:seconds===s?'#3b82f6':'#222', color:'white', border:'none'}}>
+              {s===60 ? "1 min" : s+"s"} - {s*2} credits
+            </button>
+          ))}
+        </div>
+      )}
+
+      <textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Example: David facing Goliath, realistic Bible film, cinematic" style={{width:'100%', height:100, padding:15, borderRadius:15, background:'#16161f', color:'white', border:'1px solid #333', boxSizing:'border-box'}} />
+
+      <button onClick={generate} style={{width:'100%', padding:16, marginTop:15, borderRadius:15, background:canGenerate?'linear-gradient(90deg,#a855f7,#3b82f6)':'#444', color:'white', border:'none', fontSize:18, fontWeight:'bold'}}>
+        {canGenerate ? `Generate - ${cost} credits` : `Need ${cost} credits - Upgrade`}
+      </button>
+
+      <button style={{width:'100%', padding:14, marginTop:10, borderRadius:15, background:'#f59e0b', color:'black', border:'none', fontWeight:'bold'}}>
+        👑 Upgrade - Get More Credits
+      </button>
+    </div>
+  )
+}

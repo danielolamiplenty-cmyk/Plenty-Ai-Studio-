@@ -1,5 +1,10 @@
-export async function POST(req) {
-  const { prompt, model } = await req.json();
+export async function GET(req) {
+  const u = new URL(req.url).searchParams;
+    
+const prompt = u.get("prompt");
+    
+const model = u.get("model")
+    
   const allowed = { gptimage: "gptimage", nanobanana: "nanobanana", flux: "flux" };
   const m = allowed[model] || "gptimage";
   const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt) + "?model=" + m + "&width=720&height=1280&nologo=true&seed=" + Date.now();

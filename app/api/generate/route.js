@@ -20,8 +20,9 @@ export async function GET(req) {
   if (image) url += "&image=" + encodeURIComponent(image);
 
   try {
-    const res = await fetch(url, { headers: { Authorization: "Bearer " + key } });
-    if (!res.ok) return new Response("POLLINATIONS ERROR " + res.status + ": " + await res.text(), { status: 200, headers: { "Content-Type": "text/plain" } });
+     let res = await fetch(url, { headers: { Authorization: "Bearer " + key } });
+    if (!res.ok && model !== "flux") { url = url.replace("model=" + encodeURIComponent(model), "model=flux"); res = await fetch(url, { headers: { Authorization: "Bearer " + key } }); }
+                           if (!res.ok) return new Response("POLLINATIONS ERROR " + res.status + ": " + await res.text(), { status: 200, headers: { "Content-Type": "text/plain" } });
     return new Response(await res.arrayBuffer(), {
       headers: { "Content-Type": res.headers.get("content-type") || "image/jpeg" }
     });

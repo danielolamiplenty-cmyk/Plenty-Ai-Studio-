@@ -8,8 +8,8 @@ export async function GET(req) {
   const raw = String(u.get("model") || "flux").toLowerCase();
 
   const chains = {
-    gptimage: ["gptimage-large", "gptimage"],
-    chatgpt: ["gptimage-large", "gptimage"],
+    gptimage: ["gptimage", "gptimage-large"],
+    chatgpt: ["gptimage", "gptimage-large"],
     nanobanana: ["nanobanana-pro", "nanobanana"],
     gemini: ["nanobanana-pro", "nanobanana"],
     kontext: ["kontext", "nanobanana-pro"],
@@ -29,7 +29,6 @@ export async function GET(req) {
       + "?model=" + encodeURIComponent(model)
       + "&width=" + width + "&height=" + height
       + "&seed=" + seed + "&nologo=true";
-    if (model.startsWith("gptimage")) url += "&quality=high";
     if (image) url += "&image=" + encodeURIComponent(image);
 
     try {

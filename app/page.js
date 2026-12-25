@@ -34,9 +34,8 @@ export default function Home() {
     setRefName("Uploading...");
     try {
       const fd = new FormData();
-      fd.append("reqtype", "fileupload");
-      fd.append("fileToUpload", file);
-      const r = await fetch("https://catbox.moe/user/api.php", {method:"POST", body:fd});
+            fd.append("file", file);
+      const r = await fetch("/api/upload", {method:"POST", body:fd});
       const url = (await r.text()).trim();
       if (!url.startsWith("http")) throw new Error();
       setRef(url); setRefName(file.name);

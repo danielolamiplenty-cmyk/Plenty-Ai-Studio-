@@ -24,10 +24,10 @@ const STYLES = [
   {name:"🎨 Painting", add:", oil painting, artistic, detailed"},
 ];
 const MODELS = [
-  {name:"ChatGPT", sub:"GPT-Image 1", icon:"◎", api:"flux", add:", ultra detailed, professional, photorealistic"},
+  {name:"ChatGPT", sub:"GPT-Image 1", icon:"◎", api:"gptimage", add:""},
   {name:"Carbon", sub:"Carbon X • 4K", icon:"⬡", api:"turbo", add:", 4K detail, sharp, cinematic"},
   {name:"Argon", sub:"Argon V2 • Artistic", icon:"A", api:"flux", add:", artistic, vibrant colors, creative"},
-  {name:"Gemini", sub:"Gemini 2.0 • Fast", icon:"◆", api:"turbo", add:", fast, creative, detailed, colorful"},
+  {name:"Gemini", sub:"Gemini 2.0 • Fast", icon:"◆", api:"nanobanana", add:", fast, creative, detailed, colorful"},
 ];
 
 export default function Home() {
@@ -67,10 +67,10 @@ export default function Home() {
     let url;
     if (memory && ref) {
       const edit = "Keep exact same character, same face, same clothes, same style from reference image. Only change this: " + prompt + style.add + model.add;
-      url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(edit) + "?width="+w+"&height="+h+"&seed="+seed+"&model=kontext&image="+encodeURIComponent(ref)+"&nologo=true";
+      url = "/api/generate?prompt=" + encodeURIComponent(edit) + "&width="+w+"&height="+h+"&seed="+seed+"&model=kontext&image="+encodeURIComponent(ref)+"&nologo=true";
     } else {
       const full = prompt + style.add + model.add + ", high quality, detailed";
-      url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(full) + "?width="+w+"&height="+h+"&seed="+seed+"&model="+model.api+"&nologo=true";
+      url = "/api/generate?prompt=" + encodeURIComponent(full) + "&width="+w+"&height="+h+"&seed="+seed+"&model="+model.api+"&nologo=true";
     }
     const img = new Image();
     img.onload = () => { setResult(url); setHistory([url,...history]); if (memory) {setRef(url); setRefName("Last generated character");} setLoading(false); };

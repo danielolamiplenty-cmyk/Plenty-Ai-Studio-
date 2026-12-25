@@ -35,7 +35,7 @@ export default function Home() {
     try {
       const fd = new FormData();
             fd.append("file", file);
-      const r = await fetch("/api/upload", {method:"POST", body:fd});
+            const r = await fetch("/api/generate/upload", {method:"POST", body:fd});
       const url = (await r.text()).trim();
             if (!url.startsWith("http")) throw new Error(url);
       setRef(url); setRefName(file.name);

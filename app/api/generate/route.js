@@ -6,7 +6,7 @@ export async function GET(req) {
   const seed = u.get("seed") || String(Date.now());
   const image = u.get("image");
 
-  const map = { chatgpt:"gptimage", "gpt-image":"gptimage", carbon:"flux", argon:"turbo", gemini:"nanobanana" };
+  const map = { turbo:"flux", flux:"zimage", chatgpt:"gptimage", carbon:"flux", argon:"zimage", gemini:"nanobanana" };
   const raw = String(u.get("model") || "flux").toLowerCase();
   const model = map[raw] || raw;
 

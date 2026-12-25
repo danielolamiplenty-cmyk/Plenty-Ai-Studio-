@@ -1,22 +1,25 @@
 export async function GET(req) {
   const u = new URL(req.url).searchParams;
   const prompt = u.get("prompt") || "a red car";
-  const width = Number(u.get("width") || 720);
-  const height = Number(u.get("height") || 1280);
   const seed = u.get("seed") || "42";
   const image = u.get("image");
-  const raw = String(u.get("model") || "flux").toLowerCase();
+  const raw = String(u.get("model") || "pro").toLowerCase();
+
+  const round32 = (n) => Math.max(256, Math.round(n / 32) * 32);
+  const width = round32(Number(u.get("width") || 704));
+  const height = round32(Number(u.get("height") || 1280));
 
   const chains = {
-    gptimage: ["openai/gpt-image-1.5", "openai/gpt-image-1-mini"],
-    chatgpt: ["openai/gpt-image-1.5", "openai/gpt-image-1-mini"],
-    nanobanana: ["google/gemini-2.5-flash-image", "google/gemini-nano-banana-2.1"],
-    gemini: ["google/gemini-2.5-flash-image", "google/gemini-nano-banana-2.1"],
-    kontext: ["black-forest-labs/flux.1-kontext-pro", "google/gemini-2.5-flash-image"],
-    turbo: ["black-forest-labs/flux.1-schnell"],
-    carbon: ["black-forest-labs/flux.1-schnell"],
-    flux: ["tongyi-mai/z-image-turbo", "black-forest-labs/flux.1-schnell"],
+    pro: ["black-forest-labs/flux.1.1-pro", "tongyi-mai/z-image-turbo"],
+    gptimage: ["black-forest-labs/flux.1.1-pro", "tongyi-mai/z-image-turbo"],
+    chatgpt: ["black-forest-labs/flux.1.1-pro", "tongyi-mai/z-image-turbo"],
     argon: ["tongyi-mai/z-image-turbo", "black-forest-labs/flux.1-schnell"],
+    flux: ["tongyi-mai/z-image-turbo", "black-forest-labs/flux.1-schnell"],
+    nanobanana: ["tongyi-mai/z-image-turbo", "black-forest-labs/flux.1-schnell"],
+    gemini: ["tongyi-mai/z-image-turbo", "black-forest-labs/flux.1-schnell"],
+    carbon: ["black-forest-labs/flux.1-schnell"],
+    turbo: ["black-forest-labs/flux.1-schnell"],
+    kontext: ["black-forest-labs/flux.1-kontext-pro"],
   };
   const models = chains[raw] || [raw];
 
@@ -25,15 +28,9 @@ export async function GET(req) {
 
   const errors = [];
   for (const model of models) {
-    let w = width, h = height;
-    if (model.includes("gpt-image")) {
-      if (height > width) { w = 1024; h = 1536; }
-      else if (width > height) { w = 1536; h = 1024; }
-      else { w = 1024; h = 1024; }
-    }
     let url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt)
       + "?model=" + encodeURIComponent(model)
-      + "&width=" + w + "&height=" + h;
+      + "&width=" + width + "&height=" + height;
     if (model.includes("schnell") || model.includes("z-image")) url += "&seed=" + seed;
     if (image) url += "&image=" + encodeURIComponent(image);
 

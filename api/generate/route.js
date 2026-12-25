@@ -1,7 +1,8 @@
 export async function POST(req) {
-  const { prompt } = await req.json();
-  const full = prompt + ", ultra realistic, cinematic Bible film, vertical";
-  const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(full) + "?model=flux&width=720&height=1280";
+  const { prompt, model } = await req.json();
+  const allowed = { gptimage: "gptimage", nanobanana: "nanobanana", flux: "flux" };
+  const m = allowed[model] || "gptimage";
+  const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt) + "?model=" + m + "&width=720&height=1280&nologo=true&seed=" + Date.now();
   const res = await fetch(url, {
     headers: { Authorization: "Bearer " + process.env.POLLINATIONS_KEY }
   });

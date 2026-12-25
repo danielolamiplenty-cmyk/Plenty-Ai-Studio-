@@ -1,26 +1,31 @@
-async function generate(prompt, model) {
-  try {
-    const map = { chatgpt:"gptimage", "gpt-image":"gptimage", gptimage:"gptimage", carbon:"flux", argon:"turbo", gemini:"nanobanana", nanobanana:"nanobanana", flux:"flux", turbo:"turbo" };
-    const k = String(model || "").toLowerCase();
-    const m = map[k] || Object.entries(map).find(([x]) => k.includes(x))?.[1] || "flux";
-    const key = process.env.POLLINATIONS_KEY || process.env.POLLINATIONS_API_KEY;
-    if (!key) return new Response("ERROR: No API key found", { status: 200, headers: { "Content-Type": "text/plain" } });
+export async function GET(req) {
+  const u = new URL(req.url).searchParams;
+  const prompt = u.get("prompt") || "a red car";
+  const width = u.get("width") || "720";
+  const height = u.get("height") || "1280";
+  const seed = u.get("seed") || String(Date.now());
+  const image = u.get("image");
 
-    const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt) + "?model=" + m + "&width=720&height=1280&seed=" + Date.now();
+  const map = { chatgpt:"gptimage", "gpt-image":"gptimage", carbon:"flux", argon:"turbo", gemini:"nanobanana" };
+  const raw = String(u.get("model") || "flux").toLowerCase();
+  const model = map[raw] || raw;
+
+  const key = process.env.POLLINATIONS_KEY || process.env.POLLINATIONS_API_KEY;
+  if (!key) return new Response("ERROR: No API key found", { status: 200, headers: { "Content-Type": "text/plain" } });
+
+  let url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt)
+    + "?model=" + encodeURIComponent(model)
+    + "&width=" + width + "&height=" + height
+    + "&seed=" + seed + "&nologo=true";
+  if (image) url += "&image=" + encodeURIComponent(image);
+
+  try {
     const res = await fetch(url, { headers: { Authorization: "Bearer " + key } });
     if (!res.ok) return new Response("POLLINATIONS ERROR " + res.status + ": " + await res.text(), { status: 200, headers: { "Content-Type": "text/plain" } });
-    return new Response(await res.arrayBuffer(), { headers: { "Content-Type": "image/jpeg" } });
+    return new Response(await res.arrayBuffer(), {
+      headers: { "Content-Type": res.headers.get("content-type") || "image/jpeg" }
+    });
   } catch (e) {
     return new Response("CRASH: " + e.message, { status: 200, headers: { "Content-Type": "text/plain" } });
   }
-}
-
-export async function POST(req) {
-  const { prompt, model } = await req.json();
-  return generate(prompt, model);
-}
-
-export async function GET(req) {
-  const u = new URL(req.url).searchParams;
-  return generate(u.get("prompt") || "a red car", u.get("model") || "carbon");
 }

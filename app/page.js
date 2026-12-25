@@ -91,5 +91,6 @@ export default function Home() {
     <a href={result} download="plenty-ai.png" style={{display:'block', textAlign:'center', padding:16, marginTop:12, borderRadius:15, background:'#22c55e', color:'white', fontWeight:'bold', textDecoration:'none'}}>⬇ Download Image</a>
   </div>
 )}
+</div>
   )
 }

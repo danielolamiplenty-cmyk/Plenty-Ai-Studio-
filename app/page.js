@@ -1,47 +1,33 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-const STYLES = [
-  {name:"🍎 TikTok Story", add:", cute 3D fruit character, full body, Pixar style, vibrant"},
-  {name:"😢 Sad Story", add:", emotional, crying, cinematic sad mood, village"},
-  {name:"🎬 Cinematic", add:", ultra detailed, cinematic lighting, movie scene"},
-  {name:"📸 Realistic", add:", photorealistic, ultra detailed, 8k"},
-  {name:"🌸 Anime", add:", anime style, vibrant, detailed"},
-  {name:"🧸 3D Cartoon", add:", 3D cartoon, Pixar style, cute, vibrant"},
-  {name:"👑 Luxury", add:", luxury, gold, royal, elegant"},
-  {name:"📖 Bible Film", add:", ancient bible film, cinematic, robes"},
-  {name:"🌍 African Village", add:", African village, traditional, warm sunlight"},
-  {name:"🎭 Nollywood", add:", Nigerian Nollywood movie scene, dramatic"},
-  {name:"😂 Funny Meme", add:", funny meme, exaggerated expression"},
-  {name:"👶 Cute Baby", add:", cute baby, adorable, soft light"},
-  {name:"🐶 Animal Story", add:", cute animal character, 3D cartoon story"},
-  {name:"🦸 Superhero", add:", superhero, dramatic pose, cinematic"},
-  {name:"👻 Horror", add:", horror, dark, scary, fog"},
-  {name:"💍 Wedding", add:", beautiful wedding, elegant, happy"},
-  {name:"👗 Fashion", add:", fashion model, stylish, studio light"},
-  {name:"🍔 Food", add:", delicious food photography, detailed"},
-  {name:"🤖 Cyberpunk", add:", cyberpunk, neon lights, futuristic"},
-  {name:"🎨 Painting", add:", oil painting, artistic, detailed"},
-];
 const MODELS = [
-  {name:"ChatGPT", sub:"GPT-Image 1", icon:"◎", api:"gptimage", add:""},
-  {name:"Carbon", sub:"Carbon X • 4K", icon:"⬡", api:"turbo", add:", 4K detail, sharp, cinematic"},
-  {name:"Argon", sub:"Argon V2 • Artistic", icon:"A", api:"flux", add:", artistic, vibrant colors, creative"},
-  {name:"Gemini", sub:"Gemini 2.0 • Fast", icon:"◆", api:"nanobanana", add:", fast, creative, detailed, colorful"},
+  {name:"ChatGPT", sub:"GPT-Image 1", api:"gptimage"},
+  {name:"Carbon", sub:"Fast", api:"turbo"},
+  {name:"Argon", sub:"Artistic", api:"flux"},
+  {name:"Gemini", sub:"Fast", api:"nanobanana"},
 ];
 
 export default function Home() {
   const [prompt, setPrompt] = useState("");
-  const [style, setStyle] = useState(STYLES[0]);
   const [model, setModel] = useState(MODELS[0]);
   const [ratio, setRatio] = useState("9:16");
-  const [result, setResult] = useState("");
   const [loading, setLoading] = useState(false);
+  const [messages, setMessages] = useState([]);
+  const [sidebar, setSidebar] = useState(false);
+  const [view, setView] = useState("chat");
+  const [menu, setMenu] = useState(false);
   const [ref, setRef] = useState("");
   const [refName, setRefName] = useState("");
-  const [memory, setMemory] = useState(true);
-  const [history, setHistory] = useState([]);
-  const [credits, setCredits] = useState(1250);
+
+  useEffect(() => {
+    try { setMessages(JSON.parse(localStorage.getItem("plenty") || "[]")); } catch {}
+  }, []);
+
+  function save(list) {
+    setMessages(list);
+    try { localStorage.setItem("plenty", JSON.stringify(list)); } catch {}
+  }
 
   async function upload(e) {
     const file = e.target.files[0];
@@ -54,163 +40,153 @@ export default function Home() {
       const r = await fetch("https://catbox.moe/user/api.php", {method:"POST", body:fd});
       const url = (await r.text()).trim();
       if (!url.startsWith("http")) throw new Error();
-      setRef(url); setRefName(file.name); setMemory(true);
+      setRef(url); setRefName(file.name);
     } catch { setRefName(""); alert("Upload failed. Try again."); }
   }
 
   function generate() {
-    if (!prompt) return alert("Write your prompt first");
-    setLoading(true); setCredits(c => c - 12);
+    const text = prompt.trim();
+    if (!text || loading) return;
+    setLoading(true); setMenu(false); setView("chat");
     const sizes = {"9:16":[720,1280], "16:9":[1280,720], "1:1":[1024,1024], "4:5":[864,1080]};
     const [w,h] = sizes[ratio];
     const seed = Math.floor(Math.random() * 999999);
     let url;
-    if (memory && ref) {
-      const edit = "Keep exact same character, same face, same clothes, same style from reference image. Only change this: " + prompt + style.add + model.add;
+    if (ref) {
+      const edit = "Keep exact same character, same face, same clothes, same style from reference image. Only change this: " + text;
       url = "/api/generate?prompt=" + encodeURIComponent(edit) + "&width="+w+"&height="+h+"&seed="+seed+"&model=kontext&image="+encodeURIComponent(ref)+"&nologo=true";
     } else {
-      const full = prompt + style.add + model.add + ", high quality, detailed";
-      url = "/api/generate?prompt=" + encodeURIComponent(full) + "&width="+w+"&height="+h+"&seed="+seed+"&model="+model.api+"&nologo=true";
+      url = "/api/generate?prompt=" + encodeURIComponent(text) + "&width="+w+"&height="+h+"&seed="+seed+"&model="+model.api+"&nologo=true";
     }
     const img = new Image();
-    img.onload = () => { setResult(url); setHistory([url,...history]); if (memory) {setRef(url); setRefName("Last generated character");} setLoading(false); };
-    img.onerror = () => { setLoading(false); alert("Failed. Tap Generate again."); };
+    img.onload = () => {
+      save([{prompt:text, url:url, model:model.name, date:Date.now()}, ...messages]);
+      setPrompt(""); setLoading(false);
+    };
+    img.onerror = () => { setLoading(false); alert("Failed. Tap send again."); };
     img.src = url;
   }
+
+  function newChat() { setView("chat"); setSidebar(false); setPrompt(""); window.scrollTo(0,0); }
 
   return (
     <div className="page">
       <style jsx>{`
-        .page{min-height:100vh;background:#06061a;color:#fff;font-family:Arial}
-        .top{display:flex;align-items:center;gap:28px;padding:14px 22px;border-bottom:1px solid #1e1e45;background:#080824;position:sticky;top:0;z-index:5}
-        .logo{font-size:26px;font-weight:bold}.logo span{color:#38bdf8}
-        .nav{color:#cfcfff;font-size:15px}.nav b{color:#a78bfa}
-        .upgrade{margin-left:auto;background:#17173d;color:#fff;border:1px solid #44449a;padding:9px 16px;border-radius:10px}
-        .layout{display:grid;grid-template-columns:210px 1fr 230px;gap:18px;padding:18px;max-width:1500px;margin:auto}
-        .side,.trend{background:#0a0a26;border:1px solid #1e1e45;border-radius:16px;padding:14px;height:fit-content}
-        .side div{padding:11px 10px;color:#dedeff}
-        .new{background:linear-gradient(90deg,#7c3aed,#2563eb);border-radius:10px;text-align:center;font-weight:bold;color:#fff!important}
-        .active{background:#17173d;border-radius:10px}
-        .credits{border:1px solid #2b2b5e;border-radius:14px;padding:14px;margin-top:26px}
-        h1{font-size:46px;line-height:1.05;margin:8px 0}
-        .grad{background:linear-gradient(90deg,#a855f7,#38bdf8);-webkit-background-clip:text;color:transparent}
-        .sub{color:#b8b8d9;max-width:560px}
-        .box{background:#0d0d2b;border:1px solid #2b2b5e;border-radius:18px;padding:16px;margin-top:18px}
-        .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-        .tab{background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;border:none;padding:10px 20px;border-radius:10px;font-weight:bold}
-        .tab2{background:transparent;color:#fff;border:none;padding:10px 16px}
-        textarea{width:100%;box-sizing:border-box;background:#0a0a24;color:#fff;border:1px solid #23234d;border-radius:14px;padding:16px;font-size:16px;margin-top:14px}
-        .grid{display:grid;grid-template-columns:1.1fr .8fr 2fr;gap:14px;margin-top:14px}
-        .upload{border:1px dashed #44449a;border-radius:14px;padding:18px;text-align:center;cursor:pointer;background:#0a0a24}
-        select{width:100%;background:#0a0a24;color:#fff;border:1px solid #2b2b5e;border-radius:10px;padding:12px;margin-bottom:10px}
-        .models{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-        .model{border:1px solid #2b2b5e;border-radius:14px;padding:14px 6px;text-align:center;cursor:pointer;background:#0a0a24}
-        .model.on{border-color:#8b5cf6;background:#1b1440}
-        .model small{color:#9a9ac7;display:block;margin-top:4px}
-        .gen{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;border:none;padding:13px 26px;border-radius:11px;font-weight:bold;font-size:16px;cursor:pointer}
-        .trendCard{height:92px;border-radius:12px;margin:12px 0 6px;display:flex;align-items:center;justify-content:center;font-size:38px;cursor:pointer}
-        .recent{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:12px}
-        .recent img{width:100%;height:190px;object-fit:cover;border-radius:14px;cursor:pointer}
-        .empty{height:190px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:44px}
-        @media(max-width:1050px){.layout{grid-template-columns:1fr}.side,.trend,.nav{display:none}h1{font-size:36px}.grid{grid-template-columns:1fr}.recent{grid-template-columns:repeat(2,1fr)}}
+        *{box-sizing:border-box}
+        .page{min-height:100vh;background:#0b0618;color:#fff;font-family:Arial,sans-serif}
+        .top{position:fixed;top:0;left:0;right:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(11,6,24,.92);backdrop-filter:blur(10px);z-index:20;border-bottom:1px solid #241547}
+        .icon{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:22px}
+        .title{font-weight:700;font-size:17px}
+        .title span{color:#a78bfa}
+        .side{position:fixed;top:0;left:0;bottom:0;width:82%;max-width:320px;background:#150b2e;z-index:40;padding:18px 14px;transform:translateX(-105%);transition:.25s;display:flex;flex-direction:column}
+        .side.open{transform:none;box-shadow:20px 0 50px rgba(0,0,0,.5)}
+        .logo{font-size:21px;font-weight:800;padding:4px 8px 18px}
+        .logo span{color:#a78bfa}
+        .nav{width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:13px 10px;border-radius:12px;font-size:16px}
+        .nav:active{background:#2a1a55}
+        .label{color:#9b8fc7;font-size:12px;letter-spacing:1px;padding:18px 10px 6px}
+        .recent{overflow:auto;flex:1}
+        .recent div{padding:10px;color:#ddd6fe;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .profile{border-top:1px solid #2a1a55;padding:14px 10px 4px;display:flex;gap:10px;align-items:center}
+        .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);display:flex;align-items:center;justify-content:center;font-weight:800}
+        .main{padding:78px 16px 150px;max-width:760px;margin:auto}
+        .empty{text-align:center;padding-top:18vh}
+        .empty h1{font-size:30px;margin:0 0 10px}
+        .empty p{color:#b7a9e8;margin:0}
+        .msg{margin:0 0 26px}
+        .bubble{margin-left:auto;width:fit-content;max-width:85%;background:#2a1a55;padding:11px 15px;border-radius:20px;line-height:1.45}
+        .who{color:#a78bfa;font-size:13px;margin:14px 0 8px;font-weight:700}
+        .result{width:100%;border-radius:18px;display:block;background:#1b1038}
+        .actions{display:flex;gap:10px;margin-top:10px}
+        .actions a,.actions button{background:#1e1242;color:#fff;border:1px solid #3b2780;padding:9px 14px;border-radius:20px;text-decoration:none;font-size:14px}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px}
+        .bottom{position:fixed;left:0;right:0;bottom:0;padding:10px 12px 16px;background:linear-gradient(transparent,#0b0618 25%);z-index:20}
+        .bar{max-width:760px;margin:auto;background:#1c113d;border:1px solid #3b2780;border-radius:28px;padding:7px;display:flex;align-items:flex-end;gap:6px}
+        .bar textarea{flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:16px;padding:10px 4px;resize:none;font-family:Arial}
+        .plus{width:40px;height:40px;border-radius:50%;border:0;background:#2a1a55;color:#fff;font-size:24px;flex:none}
+        .send{width:40px;height:40px;border-radius:50%;border:0;background:#7c3aed;color:#fff;font-size:19px;flex:none}
+        .sheet{max-width:760px;margin:0 auto 10px;background:#1c113d;border:1px solid #3b2780;border-radius:20px;padding:14px}
+        .sheet h3{margin:4px 0 10px;font-size:14px;color:#b7a9e8}
+        .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+        .chip{background:#2a1a55;color:#fff;border:1px solid #3b2780;border-radius:20px;padding:9px 13px}
+        .chip.on{background:#7c3aed;border-color:#7c3aed}
+        .ref{max-width:760px;margin:0 auto 8px;color:#c4b5fd;font-size:13px}
+        .loading{text-align:center;color:#c4b5fd;padding:18px}
       `}</style>
 
+      <div className={sidebar ? "side open" : "side"}>
+        <div className="logo">Plenty <span>AI</span> Studio</div>
+        <button className="nav" onClick={newChat}>✎&nbsp; New creation</button>
+        <button className="nav" onClick={() => {setView("library"); setSidebar(false);}}>▦&nbsp; Library</button>
+        <button className="nav" onClick={() => {setView("projects"); setSidebar(false);}}>▤&nbsp; Projects</button>
+        <button className="nav" onClick={() => {setView("plugins"); setSidebar(false);}}>⬡&nbsp; Plugins</button>
+        <div className="label">RECENT</div>
+        <div className="recent">
+          {messages.slice(0,20).map((m,i) => <div key={i} onClick={() => {setView("chat"); setSidebar(false);}}>{m.prompt}</div>)}
+        </div>
+        <div className="profile">
+          <div className="avatar">P</div>
+          <div><b>Guest</b><br/><small style={{color:"#9b8fc7"}}>Login coming next</small></div>
+        </div>
+      </div>
+
       <header className="top">
-        <div className="logo">◆ Plenty <span>AI</span></div>
-        <div className="nav"><b>Create</b>&nbsp;&nbsp; Explore&nbsp;&nbsp; Models&nbsp;&nbsp; Pricing&nbsp;&nbsp; API</div>
-        <button className="upgrade">👑 Upgrade</button>
-        <div>👤 <b>Plenty</b><br/><small style={{color:"#9a9ac7"}}>Pro Plan</small></div>
+        <button className="icon" onClick={() => setSidebar(!sidebar)}>☰</button>
+        <div className="title">Plenty <span>AI</span></div>
+        <button className="icon" onClick={newChat}>✎</button>
       </header>
 
-      <div className="layout">
-        <aside className="side">
-          <div className="new">✦ New Creation</div>
-          <div className="active">✦ Create</div><div>▦ My Creations</div><div>◎ Explore</div>
-          <div>⬡ Models</div><div>☁ Uploads</div><div>◷ History</div><div>♡ Favorites</div>
-          <div className="credits">Credits<h2>{credits} <small>/ 5,000</small></h2>
-            <div style={{height:6,background:"#22224d",borderRadius:9}}><div style={{width:"35%",height:6,background:"linear-gradient(90deg,#a855f7,#38bdf8)",borderRadius:9}}></div></div>
-            <p><small>Pro Plan</small></p><button className="upgrade" style={{margin:0,width:"100%"}}>Manage Plan</button>
-          </div>
-          <div>⚙ Settings</div><div>? Help & Support</div>
-        </aside>
+      <main className="main">
+        {view === "library" && <>
+          <h2>Library</h2>
+          {messages.length === 0 ? <p style={{color:"#b7a9e8"}}>Your creations will appear here.</p> :
+          <div className="grid">{messages.map((m,i) => <img key={i} src={m.url} alt={m.prompt} />)}</div>}
+        </>}
 
-        <main>
-          <h1>Create stunning<br/><span className="grad">images & videos</span></h1>
-          <p className="sub">Describe your idea, upload a reference, choose a model, and generate professional visuals in seconds.</p>
+        {view === "projects" && <><h2>Projects</h2><p style={{color:"#b7a9e8"}}>Project folders are the next step after this design.</p></>}
+        {view === "plugins" && <><h2>Plugins</h2><p style={{color:"#b7a9e8"}}>Connectors are coming here. Pollinations is already connected.</p></>}
 
-          <div className="box">
-            <div className="row">
-              <button className="tab">🖼 Image</button>
-              <button className="tab2" onClick={() => alert("Video coming soon")}>▶ Video</button>
-              <span style={{marginLeft:"auto",color:"#cfcfff"}}>Model quality: High&nbsp; 🧠 Memory <input type="checkbox" checked={memory} onChange={e=>setMemory(e.target.checked)} /></span>
-            </div>
-
-            <textarea rows={4} value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="A mango king wearing gold crown and royal robe, sitting on throne, proud, smiling" />
-            <div style={{textAlign:"right",color:"#7777aa"}}>{prompt.length} / 2000</div>
-
-            <div className="grid">
-              <label className="upload">☁<br/><b>Upload reference</b><br/><small style={{color:"#9a9ac7"}}>Image or PNG up to 25MB</small>
-                {ref && <img src={ref} style={{width:"100%",height:80,objectFit:"cover",borderRadius:10,marginTop:10}} />}
-                <input type="file" accept="image/*" onChange={upload} style={{display:"none"}} />
-              </label>
-              <div>
-                <select value={ratio} onChange={e=>setRatio(e.target.value)}><option>9:16</option><option>16:9</option><option>1:1</option><option>4:5</option></select>
-                <select value={style.name} onChange={e=>setStyle(STYLES.find(s=>s.name===e.target.value))}>{STYLES.map(s=><option key={s.name}>{s.name}</option>)}</select>
-                <select><option>✦ AI Enhance</option><option>Normal</option></select>
-              </div>
-              <div>
-                <b>Select Model</b>
-                <div className="models" style={{marginTop:10}}>
-                  {MODELS.map(m=>(
-                    <div key={m.name} onClick={()=>setModel(m)} className={model.name===m.name?"model on":"model"}>
-                      <div style={{fontSize:28}}>{m.icon}</div><b>{m.name}</b><small>{m.sub}</small>
-                    </div>
-                  ))}
-                </div>
+        {view === "chat" && <>
+          {messages.length === 0 && !loading &&
+            <div className="empty"><h1>What do you want to create?</h1><p>Describe it in your own words.</p></div>}
+          {[...messages].reverse().map((m,i) => (
+            <div className="msg" key={i}>
+              <div className="bubble">{m.prompt}</div>
+              <div className="who">Plenty AI · {m.model}</div>
+              <img className="result" src={m.url} alt={m.prompt} />
+              <div className="actions">
+                <a href={m.url} download="plenty-ai.jpg">Download</a>
+                <button onClick={() => setPrompt(m.prompt)}>Reuse prompt</button>
               </div>
             </div>
+          ))}
+          {loading && <div className="loading">Creating your image...</div>}
+        </>}
+      </main>
 
-            {refName && <p style={{color:"#9a9ac7"}}>Reference: {refName} <button onClick={()=>{setRef("");setRefName("");}}>✕ Remove</button></p>}
-            <hr style={{borderColor:"#23234d"}} />
-            <div className="row"><small style={{color:"#b8b8d9"}}>Uploads, prompt and model are combined for best results.</small>
-              <button className="gen" style={{marginLeft:"auto"}} onClick={generate} disabled={loading}>{loading?"Generating...":"✦ Generate"}</button>
-              <span>⚡ 12 credits</span>
-            </div>
+      <div className="bottom">
+        {menu && <div className="sheet">
+          <h3>MODEL</h3>
+          <div className="chips">
+            {MODELS.map(m => <button key={m.name} className={model.name===m.name ? "chip on" : "chip"} onClick={() => setModel(m)}>{m.name}</button>)}
           </div>
-
-          {result && !loading && (
-            <div className="box" style={{textAlign:"center"}}>
-              <img src={result} style={{width:"100%",maxWidth:430,borderRadius:16}} />
-              <div className="row" style={{justifyContent:"center",marginTop:12}}>
-                <a href={result} download target="_blank" className="gen" style={{background:"#16a34a",textDecoration:"none"}}>⬇ Download Image</a>
-                <button className="gen" onClick={()=>{setRef(result);setRefName("Last generated character");setMemory(true);window.scrollTo(0,0);}}>🧠 Use as Reference</button>
-              </div>
-            </div>
-          )}
-
-          <h2 style={{marginTop:26}}>Recent Creations</h2>
-          <div className="recent">
-            {history.length===0 && <>
-              <div className="empty" style={{background:"linear-gradient(135deg,#312e81,#0ea5e9)"}}>🏔️</div>
-              <div className="empty" style={{background:"linear-gradient(135deg,#111827,#7c3aed)"}}>🏎️</div>
-              <div className="empty" style={{background:"linear-gradient(135deg,#831843,#2563eb)"}}>👩🏾</div>
-              <div className="empty" style={{background:"linear-gradient(135deg,#1e1b4b,#db2777)"}}>🚀</div>
-            </>}
-            {history.map((h,i)=><img key={i} src={h} onClick={()=>setResult(h)} />)}
+          <h3>SIZE</h3>
+          <div className="chips">
+            {["9:16","16:9","1:1","4:5"].map(r => <button key={r} className={ratio===r ? "chip on" : "chip"} onClick={() => setRatio(r)}>{r}</button>)}
           </div>
-        </main>
-
-        <aside className="trend">
-          <b>Trending Styles</b>
-          <div className="trendCard" style={{background:"linear-gradient(135deg,#451a03,#dc2626)"}} onClick={()=>setStyle(STYLES[2])}>🏔️</div>Cinematic
-          <div className="trendCard" style={{background:"linear-gradient(135deg,#831843,#a855f7)"}} onClick={()=>setStyle(STYLES[4])}>🌸</div>Anime
-          <div className="trendCard" style={{background:"linear-gradient(135deg,#164e63,#db2777)"}} onClick={()=>setStyle(STYLES[5])}>🧸</div>3D Render
-          <div className="trendCard" style={{background:"linear-gradient(135deg,#111827,#7c3aed)"}} onClick={()=>setStyle(STYLES[16])}>👗</div>Fashion
-          <div style={{background:"linear-gradient(135deg,#2e1065,#1d4ed8)",borderRadius:14,padding:16,marginTop:20}}>
-            <h3>Go Unlimited</h3><p>Generate without limits with Plenty Pro.</p>
-            <button style={{width:"100%",padding:12,borderRadius:10,border:"none",fontWeight:"bold"}}>Upgrade Now ›</button>
-          </div>
-        </aside>
+          <label className="chip" style={{display:"inline-block"}}>
+            Add reference photo
+            <input type="file" accept="image/*" onChange={upload} style={{display:"none"}} />
+          </label>
+          {ref && <button className="chip" style={{marginLeft:8}} onClick={() => {setRef(""); setRefName("");}}>Remove reference</button>}
+        </div>}
+        {refName && <div className="ref">Reference: {refName}</div>}
+        <div className="bar">
+          <button className="plus" onClick={() => setMenu(!menu)}>+</button>
+          <textarea rows="1" value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Message Plenty AI" />
+          <button className="send" onClick={generate}>{loading ? "…" : "↑"}</button>
+        </div>
       </div>
     </div>
   );

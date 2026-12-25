@@ -85,7 +85,11 @@ export default function Home() {
       </button>
       <button style={{width:'100%', padding:14, marginTop:10, borderRadius:15, background:'#f59e0b', color:'black', border:'none', fontWeight:'bold'}}>👑 Upgrade - Get More Credits</button>
       {error && <p style={{color:'red', marginTop:15, wordBreak:'break-word'}}>{error}</p>}
-      {result && <img src={result} style={{width:'100%', marginTop:20, borderRadius:15}} />}
-    </div>
+      {result && (
+  <div>
+    <img src={result} style={{width:'100%', marginTop:20, borderRadius:15}} />
+    <a href={result} download="plenty-ai.png" style={{display:'block', textAlign:'center', padding:16, marginTop:12, borderRadius:15, background:'#22c55e', color:'white', fontWeight:'bold', textDecoration:'none'}}>⬇ Download Image</a>
+  </div>
+)}
   )
 }

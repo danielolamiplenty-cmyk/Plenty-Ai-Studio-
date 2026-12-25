@@ -2,10 +2,9 @@
 import { useState, useEffect } from "react";
 
 const MODELS = [
-  {name:"ChatGPT", sub:"GPT-Image 1", api:"gptimage"},
-  {name:"Carbon", sub:"Fast", api:"turbo"},
-  {name:"Argon", sub:"Artistic", api:"flux"},
-  {name:"Gemini", sub:"Fast", api:"nanobanana"},
+  {name:"Plenty Pro", sub:"Best quality", api:"pro"},
+  {name:"Argon", sub:"Artistic", api:"argon"},
+  {name:"Carbon", sub:"Fastest", api:"carbon"},
 ];
 
 export default function Home() {
@@ -48,19 +47,19 @@ export default function Home() {
     const text = prompt.trim();
     if (!text || loading) return;
     setLoading(true); setMenu(false); setView("chat");
-    const sizes = {"9:16":[720,1280], "16:9":[1280,720], "1:1":[1024,1024], "4:5":[864,1080]};
+    const sizes = {"9:16":[704,1280], "16:9":[1280,704], "1:1":[1024,1024], "4:5":[864,1088]};
     const [w,h] = sizes[ratio];
     const seed = Math.floor(Math.random() * 999999);
     let url;
     if (ref) {
       const edit = "Keep exact same character, same face, same clothes, same style from reference image. Only change this: " + text;
-      url = "/api/generate?prompt=" + encodeURIComponent(edit) + "&width="+w+"&height="+h+"&seed="+seed+"&model=kontext&image="+encodeURIComponent(ref)+"&nologo=true";
+      url = "/api/generate?prompt=" + encodeURIComponent(edit) + "&width="+w+"&height="+h+"&seed="+seed+"&model=kontext&image="+encodeURIComponent(ref);
     } else {
-      url = "/api/generate?prompt=" + encodeURIComponent(text) + "&width="+w+"&height="+h+"&seed="+seed+"&model="+model.api+"&nologo=true";
+      url = "/api/generate?prompt=" + encodeURIComponent(text) + "&width="+w+"&height="+h+"&seed="+seed+"&model="+model.api;
     }
     const img = new Image();
     img.onload = () => {
-      save([{prompt:text, url:url, model:model.name, date:Date.now()}, ...messages]);
+      save([{prompt:text, url:url, model:ref ? "Reference Edit" : model.name, date:Date.now()}, ...messages]);
       setPrompt(""); setLoading(false);
     };
     img.onerror = () => { setLoading(false); alert("Failed. Tap send again."); };
@@ -145,7 +144,7 @@ export default function Home() {
         </>}
 
         {view === "projects" && <><h2>Projects</h2><p style={{color:"#b7a9e8"}}>Project folders are the next step after this design.</p></>}
-        {view === "plugins" && <><h2>Plugins</h2><p style={{color:"#b7a9e8"}}>Connectors are coming here. Pollinations is already connected.</p></>}
+        {view === "plugins" && <><h2>Plugins</h2><p style={{color:"#b7a9e8"}}>Connectors are coming here.</p></>}
 
         {view === "chat" && <>
           {messages.length === 0 && !loading &&
@@ -169,7 +168,7 @@ export default function Home() {
         {menu && <div className="sheet">
           <h3>MODEL</h3>
           <div className="chips">
-            {MODELS.map(m => <button key={m.name} className={model.name===m.name ? "chip on" : "chip"} onClick={() => setModel(m)}>{m.name}</button>)}
+            {MODELS.map(m => <button key={m.name} className={model.name===m.name ? "chip on" : "chip"} onClick={() => setModel(m)}>{m.name} · {m.sub}</button>)}
           </div>
           <h3>SIZE</h3>
           <div className="chips">

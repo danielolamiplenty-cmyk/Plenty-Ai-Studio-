@@ -37,9 +37,9 @@ export default function Home() {
             fd.append("file", file);
       const r = await fetch("/api/upload", {method:"POST", body:fd});
       const url = (await r.text()).trim();
-      if (!url.startsWith("http")) throw new Error();
+            if (!url.startsWith("http")) throw new Error(url);
       setRef(url); setRefName(file.name);
-    } catch { setRefName(""); alert("Upload failed. Try again."); }
+    } catch (e) { setRefName(""); alert("Upload failed: " + e.message); }
   }
 
   function generate() {

@@ -34,7 +34,7 @@ export async function GET(req) {
    const models = { pro: "seedream", argon: "flux", carbon: "turbo" };
     const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt)
       + "?width=" + width + "&height=" + height + "&seed=" + seed
-            + "&model=" + (models[wanted] || "flux") + "&nologo=true&quality=high";
+            + "&model=" + (models[wanted] || "flux") + "&nologo=true";
     const r = await fetch(url, { headers: { Authorization: "Bearer " + key } });
     if (!r.ok) return new Response("Generate failed: " + r.status, { status: 502 });
     const blob = await r.blob();

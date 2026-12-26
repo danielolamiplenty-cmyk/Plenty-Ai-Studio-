@@ -106,10 +106,16 @@ export default function Home() {
     alert("Upload failed: " + errors.join(" | "));
   }
 
-  function generate() {
+  async function generate() {
     const text = prompt.trim();
     if (!text || loading) return;
     setLoading(true); setMenu(false); setView("chat");
+        let finalText = text;
+    try {
+      const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent("Rewrite this as one detailed professional image prompt. Only return the prompt, no quotes, no explanation: " + text));
+      const t = (await r.text()).trim();
+      if (r.ok && t.length > 20 && t.length < 900) finalText = t;
+    } catch(e) {}
 
     let chatId = activeId;
     let list = chats;
@@ -128,7 +134,7 @@ export default function Home() {
       const edit = "Keep exact same character, same face, same clothes, same style from reference image. Only change this: " + text;
       url = "/api/generate?prompt=" + encodeURIComponent(edit) + "&width="+w+"&height="+h+"&seed="+seed+"&model=kontext&image="+encodeURIComponent(refUrl);
         } else {
-      url = "/api/generate?prompt=" + encodeURIComponent(text) + "&width="+w+"&height="+h+"&seed="+seed+"&model="+model.api;    
+      url = "/api/generate?prompt=" + encodeURIComponent(finalText) + "&width="+w+"&height="+h+"&seed="+seed+"&model="+model.api;    
     }
 
     const img = new Image();

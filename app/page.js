@@ -54,7 +54,7 @@ export default function Home() {
   async function upload(e) {
     const file = e.target.files[0];
     if (!file) return;
-    setRefName("Uploading...");
+    setRef(""); setRefName("Uploading " + file.name);
     try {
       const fd = new FormData();
       fd.append("file", file);
@@ -126,13 +126,13 @@ export default function Home() {
         .recent div.on{background:#2a1a55}
         .profile{border-top:1px solid #2a1a55;padding:14px 10px 4px;display:flex;gap:10px;align-items:center}
         .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);display:flex;align-items:center;justify-content:center;font-weight:800}
-        .main{padding:78px 16px 150px;max-width:760px;margin:auto}
+        .main{padding:78px 16px 170px;max-width:760px;margin:auto}
         .empty{text-align:center;padding-top:18vh}
         .empty h1{font-size:30px;margin:0 0 10px}
         .empty p{color:#b7a9e8;margin:0}
         .msg{margin:0 0 26px}
         .bubble{margin-left:auto;width:fit-content;max-width:85%;background:#2a1a55;padding:11px 15px;border-radius:20px;line-height:1.45}
-        .who{color:#;font-size:13px;margin:14px 0 8px;font-weight:700}
+        .who{color:#a78bfa;font-size:13px;margin:14px 0 8px;font-weight:700}
         .result{width:100%;border-radius:18px;display:block;background:#1b1038}
         .actions{display:flex;gap:10px;margin-top:10px}
         .actions a,.actions button{background:#1e1242;color:#fff;border:1px solid #3b2780;padding:9px 14px;border-radius:20px;text-decoration:none;font-size:14px}
@@ -148,7 +148,7 @@ export default function Home() {
         .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
         .chip{background:#2a1a55;color:#fff;border:1px solid #3b2780;border-radius:20px;padding:9px 13px}
         .chip.on{background:#7c3aed;border-color:#7c3aed}
-                .refbox{max-width:760px;margin:0 auto 8px;background:#1c113d;border:1px solid #3b2780;border-radius:16px;padding:8px;display:flex;align-items:center;gap:10px}
+        .refbox{max-width:760px;margin:0 auto 8px;background:#1c113d;border:1px solid #3b2780;border-radius:16px;padding:8px;display:flex;align-items:center;gap:10px}
         .refbox img{width:52px;height:52px;object-fit:cover;border-radius:10px}
         .refload{width:52px;height:52px;border-radius:10px;background:#2a1a55;display:flex;align-items:center;justify-content:center}
         .refbox span{flex:1;color:#c4b5fd;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -185,10 +185,8 @@ export default function Home() {
           {allImages.length === 0 ? <p style={{color:"#b7a9e8"}}>Your creations will appear here.</p> :
           <div className="grid">{[...allImages].reverse().map((m,i) => <img key={i} src={m.url} alt={m.prompt} />)}</div>}
         </>}
-
         {view === "projects" && <><h2>Projects</h2><p style={{color:"#b7a9e8"}}>Project folders are coming next.</p></>}
         {view === "plugins" && <><h2>Plugins</h2><p style={{color:"#b7a9e8"}}>Connectors are coming here.</p></>}
-
         {view === "chat" && <>
           {messages.length === 0 && !loading &&
             <div className="empty"><h1>What do you want to create?</h1><p>Describe it in your own words.</p></div>}
@@ -223,7 +221,7 @@ export default function Home() {
           </label>
           {ref && <button className="chip" style={{marginLeft:8}} onClick={() => {setRef(""); setRefName("");}}>Remove reference</button>}
         </div>}
-                {refName && <div className="refbox">
+        {refName && <div className="refbox">
           {ref ? <img src={ref} alt="reference" /> : <div className="refload">…</div>}
           <span>{refName}</span>
           <button onClick={() => {setRef(""); setRefName("");}}>✕</button>
@@ -234,5 +232,6 @@ export default function Home() {
           <button className="send" onClick={generate}>{loading ? "…" : "↑"}</button>
         </div>
       </div>
+    </div>
   );
 }

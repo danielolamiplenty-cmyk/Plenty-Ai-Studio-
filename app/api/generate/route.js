@@ -1,50 +1,50 @@
-export async function GET(req) {
-  const u = new URL(req.url).searchParams;
-  const prompt = u.get("prompt") || "a red car";
-  const seed = u.get("seed") || "42";
-  const image = u.get("image");
-  const raw = String(u.get("model") || "pro").toLowerCase();
+export async function POST(req) {
+  try {
+    const incoming = await req.formData();
+    const file = incoming.get("file");
+    if (!file) return new Response("No file", { status: 400 });
 
-  const round32 = (n) => Math.max(256, Math.round(n / 32) * 32);
-  const width = round32(Number(u.get("width") || 704));
-  const height = round32(Number(u.get("height") || 1280));
+    const errors = [];
 
-  const chains = {
-    pro: ["black-forest-labs/flux.1.1-pro", "tongyi-mai/z-image-turbo"],
-    gptimage: ["black-forest-labs/flux.1.1-pro", "tongyi-mai/z-image-turbo"],
-    chatgpt: ["black-forest-labs/flux.1.1-pro", "tongyi-mai/z-image-turbo"],
-    argon: ["tongyi-mai/z-image-turbo", "black-forest-labs/flux.1-schnell"],
-    flux: ["tongyi-mai/z-image-turbo", "black-forest-labs/flux.1-schnell"],
-    nanobanana: ["tongyi-mai/z-image-turbo", "black-forest-labs/flux.1-schnell"],
-    gemini: ["tongyi-mai/z-image-turbo", "black-forest-labs/flux.1-schnell"],
-    carbon: ["black-forest-labs/flux.1-schnell"],
-    turbo: ["black-forest-labs/flux.1-schnell"],
-    kontext: ["black-forest-labs/flux.1-kontext-pro"],
-  };
-  const models = chains[raw] || [raw];
-
-  const key = process.env.POLLINATIONS_KEY || process.env.POLLINATIONS_API_KEY;
-  if (!key) return new Response("ERROR: No API key found", { status: 500 });
-
-  const errors = [];
-  for (const model of models) {
-    let url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt)
-      + "?model=" + encodeURIComponent(model)
-      + "&width=" + width + "&height=" + height;
-    if (model.includes("schnell") || model.includes("z-image")) url += "&seed=" + seed;
-    if (image) url += "&image=" + encodeURIComponent(image);
-
+    // Host 1: Litterbox
     try {
-      const res = await fetch(url, { headers: { Authorization: "Bearer " + key } });
-      if (res.ok) {
-        return new Response(await res.arrayBuffer(), {
-          headers: { "Content-Type": res.headers.get("content-type") || "image/jpeg" }
-        });
-      }
-      errors.push(model + " " + res.status + ": " + (await res.text()).slice(0, 500));
-    } catch (e) {
-      errors.push(model + " crash: " + e.message);
-    }
+      const fd = new FormData();
+      fd.append("reqtype", "fileupload");
+      fd.append("time", "72h");
+      fd.append("fileToUpload", file);
+      const r = await fetch("https://litterbox.catbox.moe/resources/internals/api.php", { method: "POST", body: fd });
+      const url = (await r.text()).trim();
+      if (url.startsWith("http")) return new Response(url);
+      errors.push("litterbox: " + url.slice(0, 120));
+    } catch (e) { errors.push("litterbox: " + e.message); }
+
+    // Host 2: tmpfiles
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const r = await fetch("https://tmpfiles.org/api/v1/upload", { method: "POST", body: fd });
+      const j = await r.json();
+      const url = j?.data?.url;
+      if (url) return new Response(url.replace("tmpfiles.org/", "tmpfiles.org/dl/"));
+      errors.push("tmpfiles: " + JSON.stringify(j).slice(0, 120));
+    } catch (e) { errors.push("tmpfiles: " + e.message); }
+
+    // Host 3: 0x0
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const r = await fetch("https://0x0.st", {
+        method: "POST",
+        body: fd,
+        headers: { "User-Agent": "PlentyAIStudio/1.0" },
+      });
+      const url = (await r.text()).trim();
+      if (url.startsWith("http")) return new Response(url);
+      errors.push("0x0: " + url.slice(0, 120));
+    } catch (e) { errors.push("0x0: " + e.message); }
+
+    return new Response("All hosts failed: " + errors.join(" | "), { status: 502 });
+  } catch (e) {
+    return new Response("Upload crash: " + e.message, { status: 500 });
   }
-  return new Response("POLLINATIONS ERROR\n" + errors.join("\n\n"), { status: 502 });
 }

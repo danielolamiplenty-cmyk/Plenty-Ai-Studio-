@@ -51,6 +51,18 @@ export default function Home() {
     setActiveId(id); setView("chat"); setSidebar(false);
     window.scrollTo(0,0);
   }
+    function deleteChat(id) {
+    const list = chats.filter(c => c.id !== id);
+    save(list);
+    if (activeId === id) { setActiveId(list[0]?.id || null); setView("chat"); }
+  }
+  function deleteImage(url) {
+    save(chats.map(c => ({...c, messages: c.messages.filter(m => m.url !== url)})));
+  }
+  function connectGemini() {
+    const key = prompt("Paste your Gemini API key");
+    if (key) { localStorage.setItem("plenty_gemini_key", key.trim()); alert("Gemini connected ✅"); }
+  }
     async function upload(e) {
     const file = e.target.files[0];
     if (!file) return;

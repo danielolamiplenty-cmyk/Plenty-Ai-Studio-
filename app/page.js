@@ -18,6 +18,7 @@ export default function Home() {
   const [view, setView] = useState("chat");
   const [menu, setMenu] = useState(false);
   const [ref, setRef] = useState("");
+    const [refUrl, setRefUrl] = useState("");
   const [refName, setRefName] = useState("");
 
   useEffect(() => {

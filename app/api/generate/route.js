@@ -31,10 +31,10 @@ export async function GET(req) {
     const b64 = JSON.parse(text).data[0].b64_json;
     return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": "image/jpeg" } });
     }
-    const models = { pro: "gptimage", argon: "flux", carbon: "turbo" };
+   const models = { pro: "nanobanana", argon: "seedream", carbon: "turbo" };
     const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt)
       + "?width=" + width + "&height=" + height + "&seed=" + seed
-      + "&model=" + (models[wanted] || "flux") + "&nologo=true";+ "&model=" + (models[wanted] || "flux") + "&nologo=true&quality=high";
+            + "&model=" + (models[wanted] || "flux") + "&nologo=true&quality=high";
     const r = await fetch(url, { headers: { Authorization: "Bearer " + key } });
     if (!r.ok) return new Response("Generate failed: " + r.status, { status: 502 });
     const blob = await r.blob();

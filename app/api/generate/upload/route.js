@@ -5,6 +5,18 @@ export async function POST(req) {
     if (!file) return new Response("No file", { status: 400 });
     const errors = [];
 
+    // Host 1: Uguu, direct image link
+    try {
+      const fd = new FormData();
+      fd.append("files[]", file);
+      const r = await fetch("https://uguu.se/upload?output=json", { method: "POST", body: fd });
+      const j = await r.json();
+      const url = j?.files?.[0]?.url;
+      if (url) return new Response(url);
+      errors.push("uguu: " + JSON.stringify(j).slice(0, 100));
+    } catch (e) { errors.push("uguu: " + e.message); }
+
+    // Host 2: Litterbox
     try {
       const fd = new FormData();
       fd.append("reqtype", "fileupload");
@@ -16,24 +28,16 @@ export async function POST(req) {
       errors.push("litterbox: " + url.slice(0, 100));
     } catch (e) { errors.push("litterbox: " + e.message); }
 
+    // Host 3: Catbox
     try {
       const fd = new FormData();
-      fd.append("file", file);
-      const r = await fetch("https://tmpfiles.org/api/v1/upload", { method: "POST", body: fd });
-      const j = await r.json();
-      const url = j?.data?.url;
-      if (url) return new Response(url.replace("tmpfiles.org/", "tmpfiles.org/dl/"));
-      errors.push("tmpfiles: " + JSON.stringify(j).slice(0, 100));
-    } catch (e) { errors.push("tmpfiles: " + e.message); }
-
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const r = await fetch("https://0x0.st", { method: "POST", body: fd, headers: { "User-Agent": "PlentyAIStudio/1.0" } });
+      fd.append("reqtype", "fileupload");
+      fd.append("fileToUpload", file);
+      const r = await fetch("https://catbox.moe/user/api.php", { method: "POST", body: fd });
       const url = (await r.text()).trim();
       if (url.startsWith("http")) return new Response(url);
-      errors.push("0x0: " + url.slice(0, 100));
-    } catch (e) { errors.push("0x0: " + e.message); }
+      errors.push("catbox: " + url.slice(0, 100));
+    } catch (e) { errors.push("catbox: " + e.message); }
 
     return new Response("All hosts failed: " + errors.join(" | "), { status: 502 });
   } catch (e) {

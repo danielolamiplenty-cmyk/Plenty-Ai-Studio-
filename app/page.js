@@ -132,7 +132,7 @@ export default function Home() {
         .empty p{color:#b7a9e8;margin:0}
         .msg{margin:0 0 26px}
         .bubble{margin-left:auto;width:fit-content;max-width:85%;background:#2a1a55;padding:11px 15px;border-radius:20px;line-height:1.45}
-        .who{color:#a78bfa;font-size:13px;margin:14px 0 8px;font-weight:700}
+        .who{color:#;font-size:13px;margin:14px 0 8px;font-weight:700}
         .result{width:100%;border-radius:18px;display:block;background:#1b1038}
         .actions{display:flex;gap:10px;margin-top:10px}
         .actions a,.actions button{background:#1e1242;color:#fff;border:1px solid #3b2780;padding:9px 14px;border-radius:20px;text-decoration:none;font-size:14px}
@@ -148,7 +148,11 @@ export default function Home() {
         .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
         .chip{background:#2a1a55;color:#fff;border:1px solid #3b2780;border-radius:20px;padding:9px 13px}
         .chip.on{background:#7c3aed;border-color:#7c3aed}
-        .ref{max-width:760px;margin:0 auto 8px;color:#c4b5fd;font-size:13px}
+                .refbox{max-width:760px;margin:0 auto 8px;background:#1c113d;border:1px solid #3b2780;border-radius:16px;padding:8px;display:flex;align-items:center;gap:10px}
+        .refbox img{width:52px;height:52px;object-fit:cover;border-radius:10px}
+        .refload{width:52px;height:52px;border-radius:10px;background:#2a1a55;display:flex;align-items:center;justify-content:center}
+        .refbox span{flex:1;color:#c4b5fd;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .refbox button{background:#2a1a55;color:#fff;border:0;width:30px;height:30px;border-radius:50%}
         .loading{text-align:center;color:#c4b5fd;padding:18px}
       `}</style>
 
@@ -219,13 +223,16 @@ export default function Home() {
           </label>
           {ref && <button className="chip" style={{marginLeft:8}} onClick={() => {setRef(""); setRefName("");}}>Remove reference</button>}
         </div>}
-        {refName && <div className="ref">Reference: {refName}</div>}
+                {refName && <div className="refbox">
+          {ref ? <img src={ref} alt="reference" /> : <div className="refload">…</div>}
+          <span>{refName}</span>
+          <button onClick={() => {setRef(""); setRefName("");}}>✕</button>
+        </div>}
         <div className="bar">
           <button className="plus" onClick={() => setMenu(!menu)}>+</button>
           <textarea rows="1" value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Message Plenty AI" />
           <button className="send" onClick={generate}>{loading ? "…" : "↑"}</button>
         </div>
       </div>
-    </div>
   );
 }

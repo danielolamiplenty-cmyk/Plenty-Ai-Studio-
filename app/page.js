@@ -112,7 +112,7 @@ export default function Home() {
     setLoading(true); setMenu(false); setView("chat");
         let finalText = text;
     try {
-      const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent("Rewrite this as one detailed professional image prompt. Only return the prompt, no quotes, no explanation: " + text));
+     const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent("Rewrite this as one detailed professional image prompt. Rules: main subject must be front-facing, face clearly visible, close-up, correct hands and anatomy, bright natural light, photorealistic DSLR photo, sharp focus. If the prompt mentions Lagos, Nigeria, Africa or church, specify Nigerian people, modern Nigerian church interior, colourful choir uniform, congregation in background. Never use back view unless user asks. Avoid readable text and banners. Only return the prompt, no quotes, no explanation: " + text));
       const t = (await r.text()).trim();
       if (r.ok && t.length > 20 && t.length < 900) finalText = t;
     } catch(e) {}

@@ -12,7 +12,8 @@ export default function Home() {
   const [model, setModel] = useState(MODELS[0]);
   const [ratio, setRatio] = useState("9:16");
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState([]);
+  const [chats, setChats] = useState([]);
+  const [activeId, setActiveId] = useState(null);
   const [sidebar, setSidebar] = useState(false);
   const [view, setView] = useState("chat");
   const [menu, setMenu] = useState(false);
@@ -20,12 +21,34 @@ export default function Home() {
   const [refName, setRefName] = useState("");
 
   useEffect(() => {
-    try { setMessages(JSON.parse(localStorage.getItem("plenty") || "[]")); } catch {}
+    try {
+      const saved = JSON.parse(localStorage.getItem("plenty_chats") || "[]");
+      setChats(saved);
+      if (saved.length) setActiveId(saved[0].id);
+    } catch {}
   }, []);
 
   function save(list) {
-    setMessages(list);
-    try { localStorage.setItem("plenty", JSON.stringify(list)); } catch {}
+    setChats(list);
+    try { localStorage.setItem("plenty_chats", JSON.stringify(list)); } catch {}
+  }
+
+  const active = chats.find(c => c.id === activeId);
+  const messages = active ? active.messages : [];
+  const allImages = chats.flatMap(c => c.messages);
+
+  function newChat() {
+    setView("chat"); setSidebar(false); setPrompt(""); setMenu(false);
+    if (active && active.messages.length === 0) return;
+    const chat = {id: Date.now(), title: "New creation", messages: []};
+    save([chat, ...chats]);
+    setActiveId(chat.id);
+    window.scrollTo(0,0);
+  }
+
+  function openChat(id) {
+    setActiveId(id); setView("chat"); setSidebar(false);
+    window.scrollTo(0,0);
   }
 
   async function upload(e) {
@@ -34,10 +57,10 @@ export default function Home() {
     setRefName("Uploading...");
     try {
       const fd = new FormData();
-            fd.append("file", file);
-            const r = await fetch("/api/generate/upload", {method:"POST", body:fd});
+      fd.append("file", file);
+      const r = await fetch("/api/generate/upload", {method:"POST", body:fd});
       const url = (await r.text()).trim();
-            if (!url.startsWith("http")) throw new Error(url);
+      if (!url.startsWith("http")) throw new Error(url);
       setRef(url); setRefName(file.name);
     } catch (e) { setRefName(""); alert("Upload failed: " + e.message); }
   }
@@ -46,6 +69,16 @@ export default function Home() {
     const text = prompt.trim();
     if (!text || loading) return;
     setLoading(true); setMenu(false); setView("chat");
+
+    let chatId = activeId;
+    let list = chats;
+    if (!active) {
+      const chat = {id: Date.now(), title: text.slice(0,40), messages: []};
+      list = [chat, ...chats];
+      chatId = chat.id;
+      setActiveId(chatId);
+    }
+
     const sizes = {"9:16":[704,1280], "16:9":[1280,704], "1:1":[1024,1024], "4:5":[864,1088]};
     const [w,h] = sizes[ratio];
     const seed = Math.floor(Math.random() * 999999);
@@ -56,16 +89,21 @@ export default function Home() {
     } else {
       url = "/api/generate?prompt=" + encodeURIComponent(text) + "&width="+w+"&height="+h+"&seed="+seed+"&model="+model.api;
     }
+
     const img = new Image();
     img.onload = () => {
-      save([{prompt:text, url:url, model:ref ? "Reference Edit" : model.name, date:Date.now()}, ...messages]);
+      const updated = list.map(c => c.id === chatId ? {
+        ...c,
+        title: c.messages.length === 0 ? text.slice(0,40) : c.title,
+        messages: [...c.messages, {prompt:text, url:url, model:ref ? "Reference Edit" : model.name, date:Date.now()}]
+      } : c);
+      save(updated);
       setPrompt(""); setLoading(false);
+      setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 100);
     };
     img.onerror = () => { setLoading(false); alert("Failed. Tap send again."); };
     img.src = url;
   }
-
-  function newChat() { setView("chat"); setSidebar(false); setPrompt(""); window.scrollTo(0,0); }
 
   return (
     <div className="page">
@@ -84,7 +122,8 @@ export default function Home() {
         .nav:active{background:#2a1a55}
         .label{color:#9b8fc7;font-size:12px;letter-spacing:1px;padding:18px 10px 6px}
         .recent{overflow:auto;flex:1}
-        .recent div{padding:10px;color:#ddd6fe;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .recent div{padding:11px 10px;color:#ddd6fe;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:10px}
+        .recent div.on{background:#2a1a55}
         .profile{border-top:1px solid #2a1a55;padding:14px 10px 4px;display:flex;gap:10px;align-items:center}
         .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);display:flex;align-items:center;justify-content:center;font-weight:800}
         .main{padding:78px 16px 150px;max-width:760px;margin:auto}
@@ -121,7 +160,8 @@ export default function Home() {
         <button className="nav" onClick={() => {setView("plugins"); setSidebar(false);}}>⬡&nbsp; Plugins</button>
         <div className="label">RECENT</div>
         <div className="recent">
-          {messages.slice(0,20).map((m,i) => <div key={i} onClick={() => {setView("chat"); setSidebar(false);}}>{m.prompt}</div>)}
+          {chats.filter(c => c.messages.length > 0).map(c =>
+            <div key={c.id} className={c.id === activeId ? "on" : ""} onClick={() => openChat(c.id)}>{c.title}</div>)}
         </div>
         <div className="profile">
           <div className="avatar">P</div>
@@ -138,17 +178,17 @@ export default function Home() {
       <main className="main">
         {view === "library" && <>
           <h2>Library</h2>
-          {messages.length === 0 ? <p style={{color:"#b7a9e8"}}>Your creations will appear here.</p> :
-          <div className="grid">{messages.map((m,i) => <img key={i} src={m.url} alt={m.prompt} />)}</div>}
+          {allImages.length === 0 ? <p style={{color:"#b7a9e8"}}>Your creations will appear here.</p> :
+          <div className="grid">{[...allImages].reverse().map((m,i) => <img key={i} src={m.url} alt={m.prompt} />)}</div>}
         </>}
 
-        {view === "projects" && <><h2>Projects</h2><p style={{color:"#b7a9e8"}}>Project folders are the next step after this design.</p></>}
+        {view === "projects" && <><h2>Projects</h2><p style={{color:"#b7a9e8"}}>Project folders are coming next.</p></>}
         {view === "plugins" && <><h2>Plugins</h2><p style={{color:"#b7a9e8"}}>Connectors are coming here.</p></>}
 
         {view === "chat" && <>
           {messages.length === 0 && !loading &&
             <div className="empty"><h1>What do you want to create?</h1><p>Describe it in your own words.</p></div>}
-          {[...messages].reverse().map((m,i) => (
+          {messages.map((m,i) => (
             <div className="msg" key={i}>
               <div className="bubble">{m.prompt}</div>
               <div className="who">Plenty AI · {m.model}</div>

@@ -24,10 +24,12 @@ export async function GET(req) {
         headers: { Authorization: "Bearer " + key },
         body: fd
       });
-      const text = await r.text();
-      if (!r.ok) return new Response("Edit failed " + r.status + ": " + text.slice(0, 200), { status: 502 });
-      const b64 = JSON.parse(text).data[0].b64_json;
-      return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": "image/jpeg" } });
+    const ct = r.headers.get("content-type") || "";
+    if (!r.ok) return new Response("Edit failed " + r.status, { status: 500 });
+    if (ct.includes("image")) return new Response(await r.blob(), { headers: { "Content-Type": ct } });
+    const text = await r.text();
+    const b64 = JSON.parse(text).data[0].b64_json;
+    return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": "image/jpeg" } });
     }
     const models = { pro: "flux", argon: "flux", carbon: "turbo" };
     const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt)

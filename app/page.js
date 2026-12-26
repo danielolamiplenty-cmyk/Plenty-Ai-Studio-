@@ -111,12 +111,13 @@ export default function Home() {
     if (!text || loading) return;
     setLoading(true); setMenu(false); setView("chat");
         let finalText = text;
-    try {
-     const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent("Rewrite this as one detailed professional image prompt. Rules: main subject must be front-facing, face clearly visible, close-up, correct hands and anatomy, bright natural light, photorealistic DSLR photo, sharp focus. If the prompt mentions Lagos, Nigeria, Africa or church, specify Nigerian people, modern Nigerian church interior, colourful choir uniform, congregation in background. Never use back view unless user asks. Avoid readable text and banners. Only return the prompt, no quotes, no explanation: " + text));
-      const t = (await r.text()).trim();
+    try;
+      const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent("Rewrite this as one detailed professional image prompt. Rules for every subject: clear main subject, perfect composition, rule of thirds, subject actively doing the action correctly, correct anatomy hands and fingers, realistic proportions, bright balanced natural light, rich clean colours, shallow depth of field, ultra detailed, photorealistic modern editorial DSLR photo, sharp focus, 8k quality. Choose best camera angle for the subject, medium shot for people unless user asks close-up or full body, never back view unless user asks. Keep the user original idea, location and culture exactly, do not change it to another country or style. No distortion, no extra fingers, no blurry, no cartoon, no watermark, avoid readable text unless user asks. Only return the prompt, no quotes, no explanation: " + text));
+          const t = (await r.text()).trim();
       if (r.ok && t.length > 20 && t.length < 900) finalText = t;
+        
     } catch(e) {}
-
+    finalText += ", ultra detailed, photorealistic, modern professional editorial photography, perfect composition, sharp focus, bright balanced light, rich clean colours, correct anatomy, no distortion, no extra fingers, no blurry, no watermark";
     let chatId = activeId;
     let list = chats;
     if (!active) {

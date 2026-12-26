@@ -14,9 +14,9 @@ export async function GET(req) {
       carbon: "turbo",
       kontext: "kontext",
     };
-    const model = models[wanted] || "flux";
+    const model = image ? "kontext" : (models[wanted] || "flux");
 
-    let url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt)
+    let url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt)
       + "?width=" + width
       + "&height=" + height
       + "&seed=" + seed
@@ -24,7 +24,7 @@ export async function GET(req) {
       + "&nologo=true";
     if (image) url += "&image=" + encodeURIComponent(image);
 
-    const r = await fetch(url);
+    const r = await fetch(url, { headers: { Authorization: "Bearer " + process.env.POLLINATIONS_KEY } });
     if (!r.ok) return new Response("Generate failed: " + r.status, { status: 502 });
     const blob = await r.blob();
     return new Response(blob, { headers: { "Content-Type": blob.type || "image/jpeg" } });

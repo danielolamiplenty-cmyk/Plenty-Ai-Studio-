@@ -127,7 +127,7 @@ export default function Home() {
       setPrompt(""); setLoading(false);
       setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 100);
     };
-    img.onerror = () => { setLoading(false); alert("Failed. Tap send again."); };
+        img.onerror = () => { setLoading(false); fetch(url).then(r => r.text()).then(t => alert(t.slice(0,200))); };
     img.src = url;
   }
 

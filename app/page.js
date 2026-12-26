@@ -58,7 +58,15 @@ export default function Home() {
     setRefName("Uploading " + file.name);
     const errors = [];
 
-    // Direct from browser: Uguu
+      
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const r = await fetch("/api/generate/upload", {method:"POST", body:fd});
+      const url = (await r.text()).trim();
+      if (r.ok && url.startsWith("http")) { setRefUrl(url); setRefName(file.name); return; }
+      errors.push("pollinations: " + url.slice(0,80));
+    } catch (e) { errors.push("pollinations: " + e.message);     } catch (e) { errors.push("pollinations: " + e.message); }
     try {
       const fd = new FormData();
       fd.append("files[]", file);

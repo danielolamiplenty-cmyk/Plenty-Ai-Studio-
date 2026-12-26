@@ -16,7 +16,8 @@ export async function GET(req) {
       fd.append("image", blob, "photo.jpg");
       fd.append("prompt", prompt);
       fd.append("model", "kontext");
-      fd.append("size", width + "x" + height);
+            const size = Number(width) > Number(height) ? "1536x1024" : Number(height) > Number(width) ? "1024x1536" : "1024x1024";
+      fd.append("size", size);
       const r = await fetch("https://gen.pollinations.ai/v1/images/edits", {
         method: "POST",
         headers: { Authorization: "Bearer " + key },

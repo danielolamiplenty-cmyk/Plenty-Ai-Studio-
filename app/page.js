@@ -193,8 +193,7 @@ export default function Home() {
         <button className="nav" onClick={() => {setView("plugins"); setSidebar(false);}}>⬡&nbsp; Plugins</button>
         <div className="label">RECENT</div>
         <div className="recent">
-          {chats.filter(c => c.messages.length > 0).map(c =>
-            <div key={c.id} className={c.id === activeId ? "on" : ""} onClick={() => openChat(c.id)}>{c.title}</div>)}
+          {chats.filter(c => c.messages.length > 0).map(c => <div key={c.id} className={c.id === activeId ? "on" : ""} onClick={() => openChat(c.id)} style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><span style={{overflow:"hidden",textOverflow:"ellipsis"}}>{c.title}</span><button onClick={e => {e.stopPropagation(); deleteChat(c.id);}} style={{background:"transparent",border:0,color:"#ff8fa3",fontSize:16}}>🗑</button></div>)}
         </div>
         <div className="profile">
           <div className="avatar">P</div>
@@ -210,12 +209,15 @@ export default function Home() {
 
       <main className="main">
         {view === "library" && <>
-          <h2>Library</h2>
-          {allImages.length === 0 ? <p style={{color:"#b7a9e8"}}>Your creations will appear here.</p> :
-          <div className="grid">{[...allImages].reverse().map((m,i) => <img key={i} src={m.url} alt={m.prompt} />)}</div>}
-        </>}
-        {view === "projects" && <><h2>Projects</h2><p style={{color:"#b7a9e8"}}>Project folders are coming next.</p></>}
-        {view === "plugins" && <><h2>Plugins</h2><p style={{color:"#b7a9e8"}}>Connectors are coming here.</p></>}
+<h2>Library</h2>
+{allImages.length === 0 ? <p style={{color:"#b7a9e8"}}>Your creations will appear here.</p> : <div className="grid">{[...allImages].reverse().map((m,i) => <div key={i} style={{position:"relative"}}><img src={m.url} alt={m.prompt} style={{width:"100%"}} /><button onClick={() => deleteImage(m.url)} style={{position:"absolute",top:8,right:8,background:"#000a",border:0,borderRadius:"50%",width:34,height:34}}>🗑</button></div>)}</div>}
+</>}
+{view === "projects" && <><h2>Projects</h2><p style={{color:"#b7a9e8"}}>Project folders are coming next.</p></>}
+{view === "plugins" && <>
+<h2>Plugins</h2>
+<p style={{color:"#b7a9e8"}}>Connect Plenty AI to your other tools.</p>
+{[["✦ Gemini","Better prompts and image help","Connect",connectGemini],["◉ OpenAI / ChatGPT","Use your OpenAI API key","Connect",() => alert("OpenAI connection next")],["✉ Gmail","Send creations to email","Connect",() => alert("Gmail login next")],["# Slack","Send creations to a channel","Connect",() => alert("Slack connection next")],["🎨 Canva","Open creations in Canva","Coming soon",() => {}]].map(p => <div key={p[0]} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:"#1c113d",border:"1px solid #2a1a55",borderRadius:16,padding:16,marginBottom:12}}><div><b>{p[0]}</b><br/><small style={{color:"#b7a9e8"}}>{p[1]}</small></div><button onClick={p[3]} style={{background:"#7c3aed",color:"#fff",border:0,borderRadius:20,padding:"9px 16px",fontWeight:700}}>{p[2]}</button></div>)}
+</>}
         {view === "chat" && <>
           {messages.length === 0 && !loading &&
             <div className="empty"><h1>What do you want to create?</h1><p>Describe it in your own words.</p></div>}

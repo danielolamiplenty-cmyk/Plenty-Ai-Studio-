@@ -102,11 +102,11 @@ export default function Home() {
     const [w,h] = sizes[ratio];
     const seed = Math.floor(Math.random() * 999999);
     let url;
-    if (ref) {
+        if (ref && refUrl) {
       const edit = "Keep exact same character, same face, same clothes, same style from reference image. Only change this: " + text;
-      url = "/api/generate?prompt=" + encodeURIComponent(edit) + "&width="+w+"&height="+h+"&seed="+seed+"&model=kontext&image="+encodeURIComponent(ref);
-    } else {
-      url = "/api/generate?prompt=" + encodeURIComponent(text) + "&width="+w+"&height="+h+"&seed="+seed+"&model="+model.api;
+      url = "/api/generate?prompt=" + encodeURIComponent(edit) + "&width="+w+"&height="+h+"&seed="+seed+"&model=kontext&image="+encodeURIComponent(refUrl);
+        } else {
+      url = "/api/generate?prompt=" + encodeURIComponent(text) + "&width="+w+"&height="+h+"&seed="+seed+"&model="+model.api;    
     }
 
     const img = new Image();

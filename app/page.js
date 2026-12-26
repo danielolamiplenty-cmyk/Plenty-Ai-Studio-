@@ -50,19 +50,37 @@ export default function Home() {
     setActiveId(id); setView("chat"); setSidebar(false);
     window.scrollTo(0,0);
   }
-
-  async function upload(e) {
+    async function upload(e) {
     const file = e.target.files[0];
     if (!file) return;
-    setRef(""); setRefName("Uploading " + file.name);
+    setRef(URL.createObjectURL(file));
+    setRefName("Uploading " + file.name);
+    const errors = [];
+
+    // Direct from browser: Uguu
+    try {
+      const fd = new FormData();
+      fd.append("files[]", file);
+      const r = await fetch("https://uguu.se/upload?output=json", {method:"POST", body:fd});
+      const j = await r.json();
+      const url = j?.files?.[0]?.url;
+      if (url) { setRef(url); setRefName(file.name); return; }
+      errors.push("uguu: " + JSON.stringify(j).slice(0,80));
+    } catch (e) { errors.push("uguu: " + e.message); }
+
+    // Direct from browser: tmpfiles
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const r = await fetch("/api/generate/upload", {method:"POST", body:fd});
-      const url = (await r.text()).trim();
-      if (!url.startsWith("http")) throw new Error(url);
-      setRef(url); setRefName(file.name);
-    } catch (e) { setRefName(""); alert("Upload failed: " + e.message); }
+      const r = await fetch("https://tmpfiles.org/api/v1/upload", {method:"POST", body:fd});
+      const j = await r.json();
+      const url = j?.data?.url;
+      if (url) { setRef(url.replace("tmpfiles.org/", "tmpfiles.org/dl/")); setRefName(file.name); return; }
+      errors.push("tmpfiles: " + JSON.stringify(j).slice(0,80));
+    } catch (e) { errors.push("tmpfiles: " + e.message); }
+
+    setRefName("");
+    alert("Upload failed: " + errors.join(" | "));
   }
 
   function generate() {

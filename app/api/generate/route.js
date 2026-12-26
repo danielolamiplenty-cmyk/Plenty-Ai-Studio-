@@ -1,50 +1,34 @@
-export async function POST(req) {
+export async function GET(req) {
   try {
-    const incoming = await req.formData();
-    const file = incoming.get("file");
-    if (!file) return new Response("No file", { status: 400 });
+    const { searchParams } = new URL(req.url);
+    const prompt = searchParams.get("prompt") || "a trumpet";
+    const width = searchParams.get("width") || "704";
+    const height = searchParams.get("height") || "1280";
+    const seed = searchParams.get("seed") || "1";
+    const image = searchParams.get("image") || "";
+    const wanted = searchParams.get("model") || "pro";
 
-    const errors = [];
+    const models = {
+      pro: "flux",
+      argon: "flux",
+      carbon: "turbo",
+      kontext: "kontext",
+    };
+    const model = models[wanted] || "flux";
 
-    // Host 1: Litterbox
-    try {
-      const fd = new FormData();
-      fd.append("reqtype", "fileupload");
-      fd.append("time", "72h");
-      fd.append("fileToUpload", file);
-      const r = await fetch("https://litterbox.catbox.moe/resources/internals/api.php", { method: "POST", body: fd });
-      const url = (await r.text()).trim();
-      if (url.startsWith("http")) return new Response(url);
-      errors.push("litterbox: " + url.slice(0, 120));
-    } catch (e) { errors.push("litterbox: " + e.message); }
+    let url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt)
+      + "?width=" + width
+      + "&height=" + height
+      + "&seed=" + seed
+      + "&model=" + model
+      + "&nologo=true";
+    if (image) url += "&image=" + encodeURIComponent(image);
 
-    // Host 2: tmpfiles
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const r = await fetch("https://tmpfiles.org/api/v1/upload", { method: "POST", body: fd });
-      const j = await r.json();
-      const url = j?.data?.url;
-      if (url) return new Response(url.replace("tmpfiles.org/", "tmpfiles.org/dl/"));
-      errors.push("tmpfiles: " + JSON.stringify(j).slice(0, 120));
-    } catch (e) { errors.push("tmpfiles: " + e.message); }
-
-    // Host 3: 0x0
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const r = await fetch("https://0x0.st", {
-        method: "POST",
-        body: fd,
-        headers: { "User-Agent": "PlentyAIStudio/1.0" },
-      });
-      const url = (await r.text()).trim();
-      if (url.startsWith("http")) return new Response(url);
-      errors.push("0x0: " + url.slice(0, 120));
-    } catch (e) { errors.push("0x0: " + e.message); }
-
-    return new Response("All hosts failed: " + errors.join(" | "), { status: 502 });
+    const r = await fetch(url);
+    if (!r.ok) return new Response("Generate failed: " + r.status, { status: 502 });
+    const blob = await r.blob();
+    return new Response(blob, { headers: { "Content-Type": blob.type || "image/jpeg" } });
   } catch (e) {
-    return new Response("Upload crash: " + e.message, { status: 500 });
+    return new Response("Generate crash: " + e.message, { status: 500 });
   }
 }

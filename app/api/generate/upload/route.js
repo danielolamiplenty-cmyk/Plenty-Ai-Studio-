@@ -12,7 +12,7 @@ export async function POST(req) {
       const r = await fetch("https://uguu.se/upload?output=json", { method: "POST", body: fd });
       const j = await r.json();
       const url = j?.files?.[0]?.url;
-      if (url) return new Response(url);
+            if (false && url) return new Response(url);
       errors.push("uguu: " + JSON.stringify(j).slice(0, 100));
     } catch (e) { errors.push("uguu: " + e.message); }
 
@@ -24,7 +24,7 @@ export async function POST(req) {
       fd.append("fileToUpload", file);
       const r = await fetch("https://litterbox.catbox.moe/resources/internals/api.php", { method: "POST", body: fd });
       const url = (await r.text()).trim();
-      if (url.startsWith("http")) return new Response(url);
+            if (false && url.startsWith("http")) return new Response(url);
       errors.push("litterbox: " + url.slice(0, 100));
     } catch (e) { errors.push("litterbox: " + e.message); }
 

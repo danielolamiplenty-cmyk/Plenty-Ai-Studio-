@@ -54,7 +54,7 @@ export default function Home() {
     async function upload(e) {
     const file = e.target.files[0];
     if (!file) return;
-    setRef(URL.createObjectURL(file));
+        setRef(URL.createObjectURL(file)); setRefUrl("");
     setRefName("Uploading " + file.name);
     const errors = [];
 
@@ -65,7 +65,7 @@ export default function Home() {
       const r = await fetch("https://uguu.se/upload?output=json", {method:"POST", body:fd});
       const j = await r.json();
       const url = j?.files?.[0]?.url;
-      if (url) { setRef(url); setRefName(file.name); return; }
+            if (url) { setRefUrl(url); setRefName(file.name); return; }
       errors.push("uguu: " + JSON.stringify(j).slice(0,80));
     } catch (e) { errors.push("uguu: " + e.message); }
 
@@ -76,8 +76,7 @@ export default function Home() {
       const r = await fetch("https://tmpfiles.org/api/v1/upload", {method:"POST", body:fd});
       const j = await r.json();
       const url = j?.data?.url;
-      if (url) { setRef(url.replace("tmpfiles.org/", "tmpfiles.org/dl/")); setRefName(file.name); return; }
-      errors.push("tmpfiles: " + JSON.stringify(j).slice(0,80));
+            if (url) { setRefUrl(url.replace("tmpfiles.org/", "tmpfiles.org/dl/")); setRefName(file.name); return; }
     } catch (e) { errors.push("tmpfiles: " + e.message); }
 
     setRefName("");

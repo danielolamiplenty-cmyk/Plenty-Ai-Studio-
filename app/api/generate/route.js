@@ -14,7 +14,7 @@ export async function GET(req) {
       const blob = await src.blob();
       const fd = new FormData();
       fd.append("image", blob, "photo.jpg");
-      fd.append("prompt", prompt);
+      fd.append("prompt", prompt + ", preserve the exact same person, same face, same skin tone, same hairstyle, same clothes, same pose, same camera distance and framing, do not zoom, do not crop, upright portrait");
       fd.append("model", "klein");
             const size = Number(width) > Number(height) ? "1536x1024" : Number(height) > Number(width) ? "1024x1536" : "1024x1024";
       fd.append("size", size);

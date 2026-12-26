@@ -31,7 +31,7 @@ export async function GET(req) {
     const b64 = JSON.parse(text).data[0].b64_json;
     return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": "image/jpeg" } });
     }
-   const models = { pro: "nanobanana", argon: "seedream", carbon: "turbo" };
+   const models = { pro: "seedream", argon: "flux", carbon: "turbo" };
     const url = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt)
       + "?width=" + width + "&height=" + height + "&seed=" + seed
             + "&model=" + (models[wanted] || "flux") + "&nologo=true&quality=high";

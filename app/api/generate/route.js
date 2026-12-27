@@ -44,11 +44,15 @@ export async function GET(req) {
     );
 
     const ct = r.headers.get("content-type") || "";
-    if (!r.ok || !ct.includes("image")) {
-      const text = await r.text();
-      return new Response("Cloudflare failed " + r.status + ": " + text.slice(0, 300), { status: 502 });
+    if (ct.includes("image")) {
+      return new Response(await r.blob(), { headers: { "Content-Type": ct } });
     }
-    return new Response(await r.blob(), { headers: { "Content-Type": ct } });
+    const data = await r.json();
+    const b64 = data?.result?.image;
+    if (!r.ok || !b64) {
+      return new Response("Cloudflare failed " + r.status + ": " + JSON.stringify(data).slice(0, 300), { status: 502 });
+    }
+    return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": "image/jpeg" } });
   } catch (e) {
     return new Response("Crash: " + e.message, { status: 500 });
   }

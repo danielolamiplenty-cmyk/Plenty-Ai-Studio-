@@ -14,7 +14,7 @@ export async function GET(req) {
       const blob = await src.blob();
       const fd = new FormData();
       fd.append("image", blob, "photo.jpg");
-      fd.append("prompt", prompt + ", preserve the exact same person, same face, same skin tone, same hairstyle, same clothes, same pose, same camera distance and framing, do not zoom, do not crop, upright portrait, natural head proportions, do not stretch face, no earrings, no jewelry, no added accessories");
+      fd.append("prompt", prompt + ". Identity lock: the result must clearly resemble the exact same person in the reference photo, same face shape, eyes, nose, lips, eyebrows, skin tone, age, hairstyle and hairline, same head size and camera distance. Do not beautify, do not slim the face, do not change ethnicity, do not add earrings or jewelry unless asked. Change only what was requested, keep everything else unchanged");
       fd.append("model", "klein");
       fd.append("size", "768x1024");
       const r = await fetch("https://gen.pollinations.ai/v1/images/edits", {

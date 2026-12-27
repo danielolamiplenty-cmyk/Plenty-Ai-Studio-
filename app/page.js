@@ -134,7 +134,7 @@ const [vmenu, setVmenu] = useState(false);
     const seed = Math.floor(Math.random() * 999999);
     let url;
         if (ref && refUrl) {
-      const edit = "Keep exact same character, same face, same clothes, same style from reference image. Only change this: " + text;
+      const edit = "Edit this exact photo. Keep the exact same person and identity: same face shape, same eyes, nose, lips and eyebrows, same skin tone, same age, same hairstyle and hairline. Do not beautify, slim, age, or replace the person. Only make this change: " + text;
       url = "/api/generate?prompt=" + encodeURIComponent(edit) + "&width="+w+"&height="+h+"&seed="+seed+"&model=kontext&image="+encodeURIComponent(refUrl);
         } else {
       url = "/api/generate?prompt=" + encodeURIComponent(finalText) + "&width="+w+"&height="+h+"&seed="+seed+"&model="+model.api;    
@@ -148,7 +148,7 @@ const [vmenu, setVmenu] = useState(false);
         messages: [...c.messages, {prompt:text, url:url, model:ref ? "Reference Edit" : model.name, date:Date.now()}]
       } : c);
       save(updated);
-      setPrompt(""); setLoading(false);
+      setPrompt(""); setLoading(false); setRef(null); setRefUrl(""); setRefName("");
       setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 100);
     };
         img.onerror = () => { setLoading(false); fetch(url).then(r => r.text()).then(t => alert(t.slice(0,200))); };

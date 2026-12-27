@@ -1,7 +1,7 @@
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
-    const prompt = searchParams.get("prompt") || "a trumpet";
+    let prompt = searchParams.get("prompt") || "a trumpet";
     const image = searchParams.get("image") || "";
     const key = process.env.POLLINATIONS_KEY;
 
@@ -31,7 +31,36 @@ export async function GET(req) {
     const token = process.env.CF_API_TOKEN;
     if (!account || !token) return new Response("Cloudflare keys missing", { status: 500 });
 
-    const r = await fetch(
+    if (/trumpet/i.test(prompt)) {
+      prompt += ", one real brass trumpet held correctly with both hands, horizontal trumpet, mouthpiece touching the lips only if playing, large round bell facing forward away from the player, exactly three valves on top, correct instrument anatomy, no extra mouthpiece, no floating parts, no deformed hands";
+    }
+    prompt += ", photorealistic, natural skin, sharp focus, realistic proportions, documentary photo";
+
+    const fd = new FormData();
+    fd.append("prompt", prompt);
+    fd.append("width", "768");
+    fd.append("height", "1024");
+
+    let r = await fetch(
+      "https://api.cloudflare.com/client/v4/accounts/" + account + "/ai/run/@cf/black-forest-labs/flux-2-klein-4b",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token },
+        body: fd
+      }
+    );
+
+    let ct = r.headers.get("content-type") || "";
+    if (r.ok && ct.includes("image")) {
+      return new Response(await r.blob(), { headers: { "Content-Type": ct } });
+    }
+    if (r.ok) {
+      const data = await r.json().catch(() => null);
+      const b64 = data?.result?.image;
+      if (b64) return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": "image/jpeg" } });
+    }
+
+    r = await fetch(
       "https://api.cloudflare.com/client/v4/accounts/" + account + "/ai/run/@cf/black-forest-labs/flux-1-schnell",
       {
         method: "POST",
@@ -42,12 +71,11 @@ export async function GET(req) {
         body: JSON.stringify({ prompt: prompt, steps: 8 })
       }
     );
-
-    const ct = r.headers.get("content-type") || "";
+    ct = r.headers.get("content-type") || "";
     if (ct.includes("image")) {
       return new Response(await r.blob(), { headers: { "Content-Type": ct } });
     }
-    const data = await r.json();
+    const data = await r.json().catch(() => null);
     const b64 = data?.result?.image;
     if (!r.ok || !b64) {
       return new Response("Cloudflare failed " + r.status + ": " + JSON.stringify(data).slice(0, 300), { status: 502 });

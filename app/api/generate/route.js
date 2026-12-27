@@ -37,6 +37,7 @@ export async function GET(req) {
         const zu = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt) + "?model=gptimage&quality=high&width=1024&height=1536&seed=" + Math.floor(Math.random()*999999);
     const zr = await fetch(zu, { headers: { Authorization: "Bearer " + key } });
     if (zr.ok && (zr.headers.get("content-type") || "").includes("image")) return new Response(await zr.blob(), { headers: { "Content-Type": "image/jpeg" } });
+        if (!zr.ok) return new Response("GPTIMAGE FAILED " + zr.status + " " + (await zr.text()).slice(0, 300), { status: 502 });
 
     const account = process.env.CF_ACCOUNT_ID;
     const token = process.env.CF_API_TOKEN;

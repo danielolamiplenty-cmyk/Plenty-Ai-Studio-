@@ -242,6 +242,16 @@ const [vmenu, setVmenu] = useState(false);
         {view === "chat" && <>
           {messages.length === 0 && !loading &&
             <div className="empty"><h1>What do you want to create?</h1><p>Describe it in your own words.</p></div>}
+           {messages.length === 0 && !loading && <div style={{display:"flex",flexWrap:"wrap",gap:8,justifyContent:"center",padding:"0 16px 16px"}}>
+{[
+["🎺 Trumpet in church","a young Nigerian trumpet player in blue and gold choir uniform playing trumpet inside a bright church, golden light through stained glass windows, joyful worship atmosphere, photorealistic"],
+["🎤 Choir singing","a Nigerian choir singing in a modern church, blue waistcoats with gold trim over white shirts, hands raised, warm stage lights, photorealistic, wide shot"],
+["🌇 Lagos street","a trumpet player performing on a Lagos street at sunset, colorful Ankara shirt, crowd watching and smiling, golden hour light, photorealistic"],
+["🎹 Gospel concert","a gospel concert stage with drums, keyboard, trumpet and singers, purple and gold stage lights, audience hands raised, photorealistic, wide shot"],
+["🏠 Practice at home","a young musician practicing trumpet at home by a window, morning sunlight, music sheets on a stand, cozy room, photorealistic portrait"],
+["🥁 Marching band","a marching band in blue and white uniforms performing at a Nigerian school celebration, trumpet players in front, sunny day, colorful flags, photorealistic"]
+].map(([label,p]) => <button key={label} onClick={() => { setRef(null); setRefUrl(""); setRefName(""); setPrompt(p); }} style={{background:"#1c1830",color:"#fff",border:"1px solid #3a335e",borderRadius:999,padding:"10px 14px",fontSize:14}}>{label}</button>)}
+</div>}
           {messages.map((m,i) => (
             <div className="msg" key={i}>
               <div className="bubble">{m.prompt}</div>

@@ -34,6 +34,9 @@ export async function GET(req) {
       prompt += ", one real brass trumpet held correctly, trumpet perfectly horizontal and parallel to the floor, mouthpiece touching the lips, large round bell facing forward, exactly three valves on top, right hand fingers pressing the three valves from above, left hand wrapped around the valve casing, correct instrument anatomy, no extra mouthpiece, no floating parts, no deformed hands";
     }
     prompt += ", candid smartphone photo, soft natural window light, balanced exposure, muted natural colors, not oversaturated, natural skin texture, deep focus, sharp detailed background, realistic proportions";
+        const zu = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt) + "?model=gptimage&quality=high&width=832&height=1216&seed=" + Math.floor(Math.random()*999999);
+    const zr = await fetch(zu, { headers: { Authorization: "Bearer " + key } });
+    if (zr.ok && (zr.headers.get("content-type") || "").includes("image")) return new Response(await zr.blob(), { headers: { "Content-Type": "image/jpeg" } });
 
     const account = process.env.CF_ACCOUNT_ID;
     const token = process.env.CF_API_TOKEN;

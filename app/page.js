@@ -20,6 +20,8 @@ export default function Home() {
   const [ref, setRef] = useState("");
     const [refUrl, setRefUrl] = useState("");
   const [refName, setRefName] = useState("");
+  const [viewer, setViewer] = useState(null);
+const [vmenu, setVmenu] = useState(false);
 
   useEffect(() => {
     try {
@@ -244,7 +246,7 @@ export default function Home() {
             <div className="msg" key={i}>
               <div className="bubble">{m.prompt}</div>
               <div className="who">Plenty AI · {m.model}</div>
-              <img className="result" src={m.url} alt={m.prompt} />
+              <img className="result" src={m.url} alt={m.prompt} onClick={() => { setViewer(m); setVmenu(false); }} style={{cursor:"pointer"}} />
               <div className="actions">
                 <a href={m.url} download="plenty-ai.jpg">Download</a>
                 <button onClick={() => setPrompt(m.prompt)}>Reuse prompt</button>
@@ -254,7 +256,26 @@ export default function Home() {
           {loading && <div className="loading">Creating your image...</div>}
         </>}
       </main>
-
+{viewer && (
+<div style={{position:"fixed",inset:0,background:"#000",zIndex:100,display:"flex",flexDirection:"column"}}>
+<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 14px"}}>
+<button onClick={() => setViewer(null)} style={{background:"none",border:0,color:"#fff",fontSize:26}}>✕</button>
+<div style={{display:"flex",gap:22,alignItems:"center"}}>
+<button onClick={() => { setPrompt(viewer.prompt + ", "); setViewer(null); }} style={{background:"none",border:0,color:"#fff",fontSize:22}}>✏️</button>
+<a href={viewer.url} download="plenty-ai.jpg" style={{color:"#fff",fontSize:24,textDecoration:"none"}}>⬇️</a>
+<button onClick={() => setVmenu(!vmenu)} style={{background:"none",border:0,color:"#fff",fontSize:26}}>⋮</button>
+</div>
+</div>
+{vmenu && (
+<div style={{position:"absolute",top:56,right:12,background:"#1c113d",border:"1px solid #3b2780",borderRadius:14,padding:8,zIndex:101}}>
+<button onClick={() => { setPrompt(viewer.prompt); setViewer(null); }} style={{display:"block",width:"100%",textAlign:"left",background:"none",border:0,color:"#fff",padding:"10px 14px",fontSize:15}}>Reuse prompt</button>
+<button onClick={() => { navigator.clipboard.writeText(viewer.prompt); setVmenu(false); }} style={{display:"block",width:"100%",textAlign:"left",background:"none",border:0,color:"#fff",padding:"10px 14px",fontSize:15}}>Copy prompt</button>
+<button onClick={() => { deleteImage(viewer.url); setViewer(null); }} style={{display:"block",width:"100%",textAlign:"left",background:"none",border:0,color:"#ff6b6b",padding:"10px 14px",fontSize:15}}>Delete image</button>
+</div>
+)}
+<img src={viewer.url} alt={viewer.prompt} style={{flex:1,width:"100%",objectFit:"contain",minHeight:0}} />
+</div>
+)}
       <div className="bottom">
         {menu && <div className="sheet">
           <h3>MODEL</h3>

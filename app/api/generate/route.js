@@ -30,7 +30,10 @@ export async function GET(req) {
       return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": "image/jpeg" } });
     }
 
-    
+        try {
+      const br = await fetch("https://gen.pollinations.ai/v1/chat/completions", { method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" }, body: JSON.stringify({ model: "openai/gpt-5.4-nano", messages: [{ role: "system", content: "Rewrite the user request into one detailed image prompt. Keep exactly what they asked, add nothing they did not ask for, never add a trumpet or instrument unless they asked. If they say Nigerian or Lagos, write Black Nigerian people in Lagos, Nigeria explicitly. Describe clothing, place, light, camera shot. If an instrument is asked, describe correct anatomy and hand position. No text, no banners, no posters with words. Reply with only the prompt, under 90 words." }, { role: "user", content: prompt }] }) });
+      if (br.ok) { const bj = await br.json(); const bp = bj.choices?.[0]?.message?.content?.trim(); if (bp && bp.length > 20) prompt = bp; }
+    } catch {}
         const zu = "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt) + "?model=gptimage&quality=high&width=832&height=1216&seed=" + Math.floor(Math.random()*999999);
     const zr = await fetch(zu, { headers: { Authorization: "Bearer " + key } });
     if (zr.ok && (zr.headers.get("content-type") || "").includes("image")) return new Response(await zr.blob(), { headers: { "Content-Type": "image/jpeg" } });

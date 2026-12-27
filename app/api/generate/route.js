@@ -1,3 +1,5 @@
+export const runtime = "nodejs";
+export const maxDuration = 60;
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
@@ -32,17 +34,18 @@ export async function GET(req) {
     if (!account || !token) return new Response("Cloudflare keys missing", { status: 500 });
 
     if (/trumpet/i.test(prompt)) {
-      prompt += ", one real brass trumpet held correctly with both hands, horizontal trumpet, mouthpiece touching the lips only if playing, large round bell facing forward away from the player, exactly three valves on top, correct instrument anatomy, no extra mouthpiece, no floating parts, no deformed hands";
+      prompt += ", one real brass trumpet held correctly, trumpet perfectly horizontal and parallel to the floor, mouthpiece touching the lips, large round bell facing forward, exactly three valves on top, right hand fingers pressing the three valves from above, left hand wrapped around the valve casing, correct instrument anatomy, no extra mouthpiece, no floating parts, no deformed hands";
     }
-    prompt += ", photorealistic, natural skin, sharp focus, realistic proportions, documentary photo";
+    prompt += ", photorealistic, natural skin, sharp focus, realistic proportions, detailed background, documentary photo";
 
     const fd = new FormData();
     fd.append("prompt", prompt);
-    fd.append("width", "768");
-    fd.append("height", "1024");
+    fd.append("width", "832");
+    fd.append("height", "1216");
+    fd.append("steps", "25");
 
     let r = await fetch(
-      "https://api.cloudflare.com/client/v4/accounts/" + account + "/ai/run/@cf/black-forest-labs/flux-2-klein-4b",
+      "https://api.cloudflare.com/client/v4/accounts/" + account + "/ai/run/@cf/black-forest-labs/flux-2-dev",
       {
         method: "POST",
         headers: { Authorization: "Bearer " + token },
@@ -60,15 +63,16 @@ export async function GET(req) {
       if (b64) return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": "image/jpeg" } });
     }
 
+    const fd2 = new FormData();
+    fd2.append("prompt", prompt);
+    fd2.append("width", "768");
+    fd2.append("height", "1024");
     r = await fetch(
-      "https://api.cloudflare.com/client/v4/accounts/" + account + "/ai/run/@cf/black-forest-labs/flux-1-schnell",
+      "https://api.cloudflare.com/client/v4/accounts/" + account + "/ai/run/@cf/black-forest-labs/flux-2-klein-4b",
       {
         method: "POST",
-        headers: {
-          Authorization: "Bearer " + token,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ prompt: prompt, steps: 8 })
+        headers: { Authorization: "Bearer " + token },
+        body: fd2
       }
     );
     ct = r.headers.get("content-type") || "";

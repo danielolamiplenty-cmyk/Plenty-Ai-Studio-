@@ -1,5 +1,6 @@
 export const runtime = "nodejs";
 export const maxDuration = 60;
+
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
@@ -36,15 +37,16 @@ export async function GET(req) {
     if (/trumpet/i.test(prompt)) {
       prompt += ", one real brass trumpet held correctly, trumpet perfectly horizontal and parallel to the floor, mouthpiece touching the lips, large round bell facing forward, exactly three valves on top, right hand fingers pressing the three valves from above, left hand wrapped around the valve casing, correct instrument anatomy, no extra mouthpiece, no floating parts, no deformed hands";
     }
-    prompt += ", photorealistic, natural skin, sharp focus, realistic proportions, detailed background, documentary photo";
+    prompt += ", candid smartphone photo, soft natural window light, balanced exposure, muted natural colors, not oversaturated, natural skin texture, deep focus, sharp detailed background, realistic proportions";
 
     const fd = new FormData();
     fd.append("prompt", prompt);
     fd.append("width", "832");
     fd.append("height", "1216");
     fd.append("steps", "25");
+    fd.append("guidance", "3.5");
 
-    let r = await fetch(
+    const r = await fetch(
       "https://api.cloudflare.com/client/v4/accounts/" + account + "/ai/run/@cf/black-forest-labs/flux-2-dev",
       {
         method: "POST",
@@ -53,38 +55,16 @@ export async function GET(req) {
       }
     );
 
-    let ct = r.headers.get("content-type") || "";
+    const ct = r.headers.get("content-type") || "";
     if (r.ok && ct.includes("image")) {
-      return new Response(await r.blob(), { headers: { "Content-Type": ct } });
-    }
-    if (r.ok) {
-      const data = await r.json().catch(() => null);
-      const b64 = data?.result?.image;
-      if (b64) return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": "image/jpeg" } });
-    }
-
-    const fd2 = new FormData();
-    fd2.append("prompt", prompt);
-    fd2.append("width", "768");
-    fd2.append("height", "1024");
-    r = await fetch(
-      "https://api.cloudflare.com/client/v4/accounts/" + account + "/ai/run/@cf/black-forest-labs/flux-2-klein-4b",
-      {
-        method: "POST",
-        headers: { Authorization: "Bearer " + token },
-        body: fd2
-      }
-    );
-    ct = r.headers.get("content-type") || "";
-    if (ct.includes("image")) {
       return new Response(await r.blob(), { headers: { "Content-Type": ct } });
     }
     const data = await r.json().catch(() => null);
     const b64 = data?.result?.image;
-    if (!r.ok || !b64) {
-      return new Response("Cloudflare failed " + r.status + ": " + JSON.stringify(data).slice(0, 300), { status: 502 });
+    if (r.ok && b64) {
+      return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": "image/jpeg" } });
     }
-    return new Response(Buffer.from(b64, "base64"), { headers: { "Content-Type": "image/jpeg" } });
+    return new Response("DEV failed " + r.status + ": " + JSON.stringify(data).slice(0, 400), { status: 502 });
   } catch (e) {
     return new Response("Crash: " + e.message, { status: 500 });
   }

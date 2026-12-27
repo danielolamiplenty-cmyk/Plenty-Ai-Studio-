@@ -261,7 +261,7 @@ const [vmenu, setVmenu] = useState(false);
 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 14px"}}>
 <button onClick={() => setViewer(null)} style={{background:"none",border:0,color:"#fff",fontSize:26}}>✕</button>
 <div style={{display:"flex",gap:22,alignItems:"center"}}>
-<button onClick={() => { setPrompt(viewer.prompt + ", "); setViewer(null); }} style={{background:"none",border:0,color:"#fff",fontSize:22}}>✏️</button>
+<button onClick={() => { setRef(viewer.url); setRefUrl(window.location.origin + viewer.url); setRefName("Editing this image"); setPrompt(""); setViewer(null); }} style={{background:"none",border:0,color:"#fff",fontSize:22}}>✏️</button>
 <a href={viewer.url} download="plenty-ai.jpg" style={{color:"#fff",fontSize:24,textDecoration:"none"}}>⬇️</a>
 <button onClick={() => setVmenu(!vmenu)} style={{background:"none",border:0,color:"#fff",fontSize:26}}>⋮</button>
 </div>
